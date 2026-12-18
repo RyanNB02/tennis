@@ -689,8 +689,11 @@ function launch(who,x0,y0,z0,tx,ty,T,o){
     cpu.exp=o.drop!=null?Math.min(1,ex+.34):Math.max(0,ex-.08)}
   else{
     let bx=clamp(ix,-7,7),by=clamp(iy,-16.5,-1.5),vol=false,sm=false;const close=Math.abs(y0)<7.5&&!o.srv;
-    const tv=(me.y-y0)/vy,zv=z0+vz*tv-.5*g*tv*tv;
-    if(me.net&&me.y>-8&&tv>0&&ty<me.y&&zv>.3&&zv<2.5){bx=clamp(x0+vx*tv+.5*ax*tv*tv,-7,7);by=me.y;vol=true}
+    // can it be taken out of the air? Judged where the player will be when the ball arrives, so a player still walking in to the net,
+    // or caught in mid-court, volleys a ball that reaches him before it bounces instead of backing off to wait for the bounce
+    let yv=me.y,tv=(yv-y0)/vy;if(me.net&&me.y<-4.6)for(let i=0;i<2;i++){yv=Math.min(-4.5,me.y+3.6*Math.max(0,tv-.1));tv=(yv-y0)/vy}
+    const zv=z0+vz*tv-.5*g*tv*tv,xv=x0+vx*tv+.5*ax*tv*tv;
+    if((me.net||me.y>-9)&&yv>-9.5&&tv>0&&ty<yv&&zv>.3&&zv<2.5&&(me.net||Math.abs(xv-me.x)<2.6)){bx=clamp(xv,-7,7);by=yv;vol=true}
     else if(z0+vz*vz/(2*g)>3.8){const dsc=vz*vz-2*g*(2.6-z0);if(dsc>0){const t3=(vz+Math.sqrt(dsc))/g,x3=x0+vx*t3+.5*ax*t3*t3,y3=y0+vy*t3;
       if(y3<-1&&y3>-12.3&&Math.abs(x3)<6.5&&Math.hypot(x3-me.x,y3-.4-me.y)<=D.me*(REAL?1.22:1.07)*(t3-D.react-.05)){bx=x3;by=y3-.4;vol=true;sm=true;note('Smash chance','#dff235')}}}
     me.inside=false;
