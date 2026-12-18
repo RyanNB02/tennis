@@ -217,9 +217,9 @@ const TC=.75;
 const WRONG=.05;
 let chLeft=3,prev=null,canCh=false,rev=null;
 const SURF={
-  grass:{name:'Grass',slide:0,slideRec:0,kv:.9,kh:1,dep:12.5,top:.4,pace:1.06,srvp:.96,prK:1.45,grind:0,mv:.97,ang:1,a:'#3c8a46',b:'#46984f',out:'#0e3524',court:null,wear:true},
-  clay:{name:'Clay',slideV:3.2,slide:.9,slideRec:.45,kv:1.2,kh:.8,dep:13.9,top:1.4,pace:1.33,srvp:1.1,prK:.8,grind:.006,mv:1.04,ang:1.5,a:'#bf6039',b:'#c56941',out:'#5a2b19',court:null,marks:true},
-  hard:{name:'Hard court',slideV:5.4,slide:.4,slideRec:.3,kv:1.05,kh:.9,dep:13,top:1,pace:1.14,srvp:1.02,prK:1.1,grind:.003,mv:1,ang:1.2,a:'#2e7a61',b:'#2e7a61',out:'#11382e',court:'#2b61a6'}};
+  grass:{name:'Grass',slide:0,slideRec:0,kv:.9,kh:1,dep:12.5,netK:1.1,top:.4,pace:1.06,srvp:.96,prK:1.45,grind:0,mv:.97,ang:1,a:'#3c8a46',b:'#46984f',out:'#0e3524',court:null,wear:true},
+  clay:{name:'Clay',slideV:3.2,slide:.9,slideRec:.45,kv:1.2,kh:.8,dep:13.9,netK:.3,top:1.4,pace:1.33,srvp:1.1,prK:.8,grind:.006,mv:1.04,ang:1.5,a:'#bf6039',b:'#c56941',out:'#5a2b19',court:null,marks:true},
+  hard:{name:'Hard court',slideV:5.4,slide:.4,slideRec:.3,kv:1.05,kh:.9,dep:13,netK:.7,top:1,pace:1.14,srvp:1.02,prK:1.1,grind:.003,mv:1,ang:1.2,a:'#2e7a61',b:'#2e7a61',out:'#11382e',court:'#2b61a6'}};
 // tournaments, named by city. Each is one of the three surfaces with its own colours and a small pace difference.
 const EVENTS=[
   {k:'melbourne',city:'Melbourne',tier:'Slam',base:'hard',court:'#2f6fb6',a:'#1f5fa8',b:'#1f5fa8',out:'#123a6b',pace:1.12},
@@ -467,7 +467,7 @@ function doServe(g,q){
   toss=-1;srvPend=null;state='rally';say('','');$('hint').className='off';
   launch(mine?'p':'o',s.x,s.y+dir*.3,2.9,tx,dir*ty,T,o);
   ball.kmh=Math.round(Math.hypot(ball.vx,ball.vy,ball.vz)*3.6*(REAL?1.3:1.85));if(MST&&mine){if(serveNo===1)MST.s1++;MST.fast=Math.max(MST.fast,ball.kmh)}
-  if(!mine&&Math.random()<D.svRush)cpu.rush=true;
+  if(!mine&&Math.random()<D.svRush*(SF.netK||1))cpu.rush=true;
   if(mine)note(q===0?'Perfect':q===1?'Good':'Mistimed',q===0?'#dff235':'#f5f2e6',kind+' serve \u00b7 '+ball.kmh+' km/h');
   s.follow=true;s.swing=FT;s.style='serve';if(!preUsed('s'))sHit('serve',p,mine?q:1,!mine);
 }
@@ -541,7 +541,7 @@ $('alm').addEventListener('click',()=>{audioInit();setLead(AL-.02)});$('alp').ad
     $('aldiag').textContent=ac?'Sounds loaded: '+Object.keys(SB).length+'/3 \u00b7 device reports '+(lat?lat+' ms':'no figure')+' \u00b7 '+ac.sampleRate+' Hz':'Tap here to start the test sound. Press + until the sound lands as the ball touches the line.'}
   requestAnimationFrame(tick)})();
 $('newg').addEventListener('click',()=>{audioInit();if(state==='menu')return;drill=null;tourLive=false;if(tourFmt){FMT=tourFmt;tourFmt=null}canCh=false;showChal();rev=null;drag=null;toss=-1;srvPend=null;ball.live=false;
-  tb=false;games=[0,0];pts=[0,0];server=0;serveNo=1;state='menu';paintScore();showPanel('New game','Pick a court, then an opponent')});
+  tb=false;games=[0,0];pts=[0,0];server=0;serveNo=1;state='menu';paintScore();showPanel('New game',SIMPLE?'Clay court. Pick your opponent.':'Pick a court, then an opponent')});
 function resolveReview(){
   const c=rev;rev=null;
   if(c.actual===c.called){chLeft--;say('Call stands',chLeft+(chLeft===1?' challenge left':' challenges left'));state=c.back;timer=0;gasp();return}
@@ -565,7 +565,7 @@ function saveTour(){try{localStorage.setItem('gct.tour',JSON.stringify(tour))}ca
 function trophies(add){let t={};try{t=JSON.parse(localStorage.getItem('gct.trophies')||'{}')||{}}catch(e){}
   if(add){t[add]=(t[add]||0)+1;try{localStorage.setItem('gct.trophies',JSON.stringify(t))}catch(e){}}return t}
 function newTour(lk){
-  const pool=[];for(const st in ROSTER)ROSTER[st].forEach(n=>pool.push({name:n,style:st}));
+  const pool=[];for(const st in ROSTER)ROSTER[st].forEach(n=>pool.push({name:n,style:SIMPLE?'allround':st}));
   const field=shuffle(pool).slice(0,7),lo=shuffle([6,7]),mid=shuffle([3,4]),rest=shuffle([lo[1],mid[1],5]);
   const h1=shuffle([shuffle(['you',lo[0]]),shuffle([mid[0],rest[0]])]),h2=shuffle([shuffle([1,rest[1]]),shuffle([2,rest[2]])]);
   const qf=Math.random()<.5?h1.concat(h2):h2.concat(h1);
@@ -610,12 +610,14 @@ function startTourMatch(resume){
 
 $('tplay').addEventListener('click',()=>{audioInit();if(tour&&!tour.done)startTourMatch()});
 $('tres').addEventListener('click',()=>{audioInit();if(tour)showTour()});
-$('tquit').addEventListener('click',()=>{audioInit();state='menu';tb=false;paintScore();showPanel('Tennis','Pick a court, then an opponent')});
+$('tquit').addEventListener('click',()=>{audioInit();state='menu';tb=false;paintScore();showPanel('Tennis',SIMPLE?'Clay court. Pick your opponent.':'Pick a court, then an opponent')});
 function scoutLine(){const z=PERS[D.short];if(!z)return'';const pat={cross:'cross-court rallies',line:'going down the line',behind:'hitting behind you',rush:'rushing the net',lob:'lobbing',drop:'drop shots'}[z.pat],
   sig={fh:'big forehand',bh:'backhand down the line',drop:'disguised drop shot',pass:'passing shot',ace:'flat serve out wide',kick:'kick serve',return:'return of your second serve',angle:'short angle',lob:'topspin lob'}[z.sig];
   return'Scouting '+D.short+': likes '+pat+'. Watch his '+sig+'. The weakness is yours to find.'}
 function showScout(){if(drill)return;const t=scoutLine();if(t){$('hint').textContent=t;$('hint').className='';firstPoint=true}}
 function startMatch(id){stReset();drill=drillNext;drillNext=null;tourLive=false;if(tourFmt){FMT=tourFmt;tourFmt=null}if(selVenue&&EVK[selVenue])setSurface('ev_'+selVenue);else if(SF.base)setSurface(SF.base);sets=[0,0];setTb=false;setScores=[];tb=false;setLevel(id);paintScore();marks.length=0;chLeft=3;cpu.exp=0;games=[0,0];pts=[0,0];server=0;cpu.tired=0;me.tired=0;streak=0;lastW=-1;$('end').className='';setupServe();showScout()}
+// simple mode: one surface (clay), every opponent an all-rounder, only the difficulty to choose. Set to false to bring back courts, venues, styles and events.
+const SIMPLE=true;
 let selStyle='allround';
 function bars(n){let h='<span class="bars">';for(let i=0;i<4;i++)h+='<i'+(i<n?' class="f"':'')+'></i>';return h+'</span>'}
 function renderOpps(){
@@ -645,6 +647,10 @@ renderOpps();
 /* ---------- ball flight ---------- */
 // real ball speed: flight times cut to roughly what tour-level shots take (serves about half, opponent drives about 40% quicker).
 // The solver below still lengthens a flight that would not clear the net.
+// wrong-footing, judged at the moment of the hit: a player still moving one way when the ball is sent the other way loses a beat
+function wrongFoot(a,isCpu){const vx=a.mvx||0,vy=a.mvy||0,sp=Math.hypot(vx,vy),dx=a.gx-a.x,dy=a.gy-a.y,d=Math.hypot(dx,dy);
+  if(state!=='rally'||sp<1.4||d<1.4||(vx*dx+vy*dy)/(sp*d)>-.25)return;
+  a.wfN=ball.n;a.stum=.3;if(isCpu){cpu.wait+=.16;note('Wrong-footed him','#dff235')}else{me.wait+=.08;note('Wrong-footed','#ff9a80')}if(SF.slide)sSqueak()}
 function launch(who,x0,y0,z0,tx,ty,T,o){
   o=o||{};if(REAL)T*=o.srv?(serveNo===2?.8:.69):o.smash!=null?.8:o.drop!=null||T>1.7?1:o.spin==='slice'?.82:who==='p'?.86:.62;
   // no rally ball lands quicker than a real tour drive does, whatever the opponent's level
@@ -674,6 +680,7 @@ function launch(who,x0,y0,z0,tx,ty,T,o){
     if(!cv&&sm==null&&o.drop==null&&!o.srv&&!(o.lob!=null&&o.lob<2)&&z0+vz*vz/(2*g)>4){const dsc=vz*vz-2*g*(2.6-z0);if(dsc>0){const t3=(vz+Math.sqrt(dsc))/g,x3=x0+vx*t3+.5*ax*t3*t3,y3=y0+vy*t3;
       if(y3>1&&y3<11.6&&Math.abs(x3)<6.5&&Math.hypot(x3-cpu.x,y3+.4-cpu.y)<=cpu.sp*(REAL?1.22:1.07)*(t3-cpu.wait-.05)){cpu.gx=x3;cpu.gy=y3+.4;cpu.volley=true}}}
     if(sm!=null){cpu.wait+=[.6,.26,.05][sm];cpu.sp*=[.5,.8,1][sm]}
+    if(!o.srv)wrongFoot(cpu,true);
     ball.hard=Math.max(o.lobH||0,o.topH||0,sm!=null?[1,.75,.3][sm]:(close&&cv?.6:0));
     if(o.put){cpu.wait+=.32*o.put;cpu.sp*=1-.3*o.put;ball.hard=Math.max(ball.hard,.7*o.put)}
     const ex=cpu.exp||0;
@@ -693,7 +700,7 @@ function launch(who,x0,y0,z0,tx,ty,T,o){
     else if(bx>-3.2&&Math.hypot(bx-.6-me.x,by-me.y)/D.me+.4<T+.32){me.hand=1;me.inside=true}
     else me.hand=-1;
     const reflex=vol&&!sm&&close;
-    me.gx=clamp(bx-me.hand*(sm?.45:vol?.3:.6),-7.4,7.4);me.gy=by;me.smashOn=sm;
+    me.gx=clamp(bx-me.hand*(sm?.45:vol?.3:.6),-7.4,7.4);me.gy=by;me.smashOn=sm;if(!o.srv)wrongFoot(me,false);
     me.wait=(D.react+(o.srv?.08:0)+(reflex?.2:0)+(o.smash!=null?.3:0)+(o.dis?.14:0))*(REAL?.75:1);
     // anticipation: a lean before his serve pays off if it was the right way, and costs if it was not
     if(o.srv&&me.guess){if((Math.sign(tx-me.x)||0)===me.guess){me.wait*=.3;note('Good read','#dff235')}else{me.wait+=.2;me.stum=.2;note('Wrong way','#ff9a80')}}
@@ -878,7 +885,7 @@ function tryHits(){
       o.flat=flat;
       const cDrop=ball.isDrop&&Math.hypot(cpu.vx||0,cpu.vy||0)>2.5;
       launch('o',ball.x,ball.y,clamp(ball.z,.4,3),tx,ty,T,o);
-      if(!flat&&ty<-9&&Math.random()<D.net*(PZ.pat==='rush'?2.2:1))cpu.rush=true;
+      if(!flat&&ty<-9&&Math.random()<D.net*(PZ.pat==='rush'?2.2:1)*(SF.netK||1))cpu.rush=true;   // far fewer trips to the net on clay, as in real matches
       cpu.style=ck||(o.g>1.2?'top':'base');cpu.follow=true;cpu.volley=false;cpu.hold=D.hold+pr*.3;cpu.swing=FT;cpu.cz=ball.z;cpu.clat=Math.abs(dx);if(!preUsed('c'))sHit(cpu.style,.6,1,true);if(cslid)startSlide(cpu,cfar);else if(cDrop){startSlide(cpu,true);cpu.style='lunge'}
     }
   }
@@ -1382,6 +1389,9 @@ function paintDrills(){const box=document.getElementById('drills');if(!box)retur
     const m=document.createElement('span');m.className='meta';m.textContent=d.k==='tut'?'Start':best?'Best '+best+'/20':'New';b.appendChild(l);b.appendChild(m);
     b.addEventListener('click',()=>{audioInit();startDrill(d.k)});box.appendChild(b)})}
 try{paintDrills()}catch(e){}
+if(SIMPLE){try{selVenue='';selEv='';selStyle='allround';setSurface('clay');
+  const hide=el=>{if(el)el.style.display='none'},q=x=>document.querySelector(x),lab=el=>el&&el.previousElementSibling&&el.previousElementSibling.className==='lab'?el.previousElementSibling:null;
+  [q('.sfs'),lab(q('.sfs')),q('#styleSeg'),q('#styleBlurb'),q('#venueSel'),lab(q('#venueSel')),q('#tev'),lab(q('#tev'))].forEach(hide);document.querySelectorAll('p').forEach(p=>{if(/Pick a court/.test(p.textContent))p.textContent='Clay court. Pick your opponent.'});{const tb2=q('#pane-tour .blurb');if(tb2)tb2.textContent='Eight players on clay: you and seven seeded opponents around the level you pick. The draw gets harder each round, and every match is one tiebreak, first to 10.'}renderOpps();try{renderTourMenu()}catch(e){}}catch(e){}}
 (function(){const v=document.getElementById('venueSel');if(!v)return;const mk=(val,txt)=>{const o=document.createElement('option');o.value=val;o.textContent=txt;v.appendChild(o)};
   mk('','Standard court (picked above)');EVENTS.forEach(e=>mk(e.k,e.city+' \u00b7 '+e.base));v.value=selVenue;
   v.addEventListener('change',()=>{selVenue=EVK[v.value]?v.value:'';try{localStorage.setItem('gct.venue',selVenue)}catch(e){}if(selVenue)setSurface('ev_'+selVenue)})})();
@@ -1476,7 +1486,7 @@ function start(d){
   if(tour&&!(tour.rounds&&tour.field))tour=null;
   if(d&&!d.menu&&Array.isArray(d.games)&&Array.isArray(d.pts)){games=d.games;pts=d.pts;server=d.server?1:0;setSurface(d.sf);
     if(d.tb&&tour&&!tour.done){tbFirst=d.tbFirst?1:0;startTourMatch(true)}else{setLevel(d.lv);setupServe()}}
-  else{state='menu';paintScore();showPanel('Tennis','Pick a court, then an opponent')}
+  else{state='menu';paintScore();showPanel('Tennis',SIMPLE?'Clay court. Pick your opponent.':'Pick a court, then an opponent')}
   requestAnimationFrame(loop);
 }
 const hot=window.claude&&window.claude.hot;
