@@ -755,7 +755,7 @@ function barShow(){try{let cb=document.getElementById('cbar');
       train:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',me:'<path d="M4 20v-6h5v6M9.5 20V9h5v11M15 20v-8h5v8"/>',profile:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>'};
     [['career','Career'],['train','Train'],['home','Home'],['me','Stats'],['profile','Profile']].forEach(t=>{const b=document.createElement('button');b.type='button';b.dataset.t=t[0];b.innerHTML='<i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[t[0]]+'</svg></i><span>'+t[1]+'</span>';
       b.addEventListener('click',()=>{audioInit();go(t[0]);try{$('end').scrollTop=0}catch(x){}});cb.appendChild(b)})}
-  const on=$('end').classList.contains('on'),act=TABP[curPane]||'';if(cb._on!==on){cb._on=on;cb.style.display=on?'flex':'none'}
+  const on=$('end').classList.contains('on')&&tutDone(),act=TABP[curPane]||'';if(cb._on!==on){cb._on=on;cb.style.display=on?'flex':'none'}
   if(cb._a!==act){cb._a=act;for(const b of cb.children)b.className=(b.dataset.t==='home'?'mid ':'')+(b.dataset.t===act?'on':'')}}catch(e){}}
 function lgFrame(dt){LG.fn++;LG.fs+=dt;if(dt>.05)LG.slow++;if(dt>LG.worst)LG.worst=dt}
 function lgSnap(){try{const X=MST&&MST.x;return'score '+JSON.stringify(games)+' '+JSON.stringify(pts)+', state '+state+', server '+(server?'him':'you')+' serve '+serveNo+', you at '+me.x.toFixed(1)+','+me.y.toFixed(1)+(me.net?' net':'')+', him at '+cpu.x.toFixed(1)+','+cpu.y.toFixed(1)+', ball '+ball.x.toFixed(1)+','+ball.y.toFixed(1)+','+ball.z.toFixed(1)+' last '+ball.last+' bounces '+ball.b+' rally '+(ball.n||0)+
@@ -834,13 +834,15 @@ function renderDebug(){const box=$('dbgBox');if(!box)return;box.innerHTML='';con
 let nextPane='',lastStart=null,curPane='home';
 const PSUB={debug:'Debug tools',home:'Home',play:'',quick:'Quick match',career:'Career',how:'Settings',daily:'Daily challenge',train:'Training',me:'Stats',profile:'Profile',log:'Session log'},
   TABP={home:'home',quick:'home',daily:'home',career:'career',train:'train',me:'me',stats:'me',log:'me',profile:'profile',how:'profile',debug:'profile'};
-function go(name,keep){if(name==='play')name='home';curPane=name;lg('menu: '+name);if(name==='log')try{$('lgText').value=lgText()}catch(x){}document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id==='pane-'+name));
+let TUTM=false;function tutDone(){if(TUTM)return true;try{return localStorage.getItem('gct.tut')==='1'}catch(e){return true}}
+function go(name,keep){if(name==='play')name='home';if(!tutDone()&&name!=='home'&&name!=='how'&&name!=='after'&&name!=='debug'&&name!=='log')name='home';   // a first visit starts with the tutorial: nothing else opens until it is done
+curPane=name;lg('menu: '+name);if(name==='log')try{$('lgText').value=lgText()}catch(x){}document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id==='pane-'+name));
   const st=$('stats');if(st)st.style.display=name==='after'?'':'none';
   if(!keep||name==='home'){if(name!=='after'&&name!=='career'||!keep)$('endTitle').textContent='Red Dirt';if(PSUB[name]!=null)$('endScore').textContent=PSUB[name]}
   if(name==='play'){let td=false;try{td=localStorage.getItem('gct.tut')==='1'}catch(e){}$('pTut').textContent=td?'Tutorial':'Start with the tutorial';$('pTut').className=td?'ghost on':'primary';$('pQuick').className=td?'primary':'primary second';$('pPrac').style.display=td?'':'none';
     const pp=$('pane-play');if(pp&&pp.insertBefore){if(td)pp.insertBefore($('pQuick'),$('pTut'));else pp.insertBefore($('pTut'),$('pQuick'))}}
   if(name==='home'){const d=dailyState();$('hDaily').textContent='Daily challenge'+(d.done?': done':'')}
-  if(name==='daily')renderDaily();if(name==='career')renderCareer();if(name==='quick')renderOpps();if(name==='debug')renderDebug();if(name==='train')renderTrain();if(name==='me')renderMe();if(name==='profile')renderProfile();if(name==='home'){let td=false;try{td=localStorage.getItem('gct.tut')==='1'}catch(e){}$('hTut').className=td?'ghost on':'primary';$('hPlay').className=td?'primary':'ghost on';renderHome(td)}dbgShow();barShow();
+  if(name==='daily')renderDaily();if(name==='career')renderCareer();if(name==='quick')renderOpps();if(name==='debug')renderDebug();if(name==='train')renderTrain();if(name==='me')renderMe();if(name==='profile')renderProfile();if(name==='home'){const td=tutDone();$('hTut').className=td?'ghost on':'primary';$('hTut').textContent=td?'Tutorial':'Start the tutorial';$('hPlay').className=td?'primary':'ghost on';$('hPlay').style.display=$('hDaily').style.display=td?'':'none';renderHome(td)}dbgShow();barShow();
   $('end').scrollTop=0}
 // ---------- daily challenge: one opponent and one goal a day, the same for everyone, in a single tiebreak ----------
 const DGOAL=[['Win the tiebreak',()=>true],['Win, and hit at least 5 winners',()=>MST.win[0]>=5],['Win with no more than 3 errors',()=>MST.err[0]<=3],['Win, and take at least 3 points at the net',()=>MST.netW>=3],['Win by 4 points or more',()=>pts[0]-pts[1]>=4],['Win without a double fault',()=>MST.df[0]===0],['Win a rally of 8 shots or more on the way',()=>MST.long>=8]];
@@ -1233,7 +1235,7 @@ function renderMe(){const box=$('meBox');if(!box)return;box.innerHTML='';const e
   el('div','lab','Drill bests').style.marginTop='14px';el('p','ln',DRILLS.filter(d=>d.k!=='tut'&&d.k!=='prac').map(d=>{let b=0;try{b=parseInt(localStorage.getItem('gct.drill.'+d.k))||0}catch(e){}return d.name+' '+b+' of 20'}).join(', ')+'.');
 }
 // the home page: what is next in the career, then the quick ways to play
-function renderHome(td){const box=$('homeBox'),pane=$('pane-home');if(!box)return;box.innerHTML='';pane.classList.toggle('hp',!!td);if(!td)return;const el=(tag,cls,txt,par)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;(par||box).appendChild(x);return x};
+function renderHome(td){const box=$('homeBox'),pane=$('pane-home');if(!box)return;box.innerHTML='';pane.classList.toggle('hp',!!td);if(!td){const w=document.createElement('p');w.className='hl';w.style.cssText='font-size:16px;color:#fff;margin:0 0 14px';w.textContent='Welcome. Two minutes of tutorial first: it teaches every swipe, then the whole game opens up.';box.appendChild(w);return}const el=(tag,cls,txt,par)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;(par||box).appendChild(x);return x};
   try{const e=CAR.ev,rk=CAR.pts>0?'No. '+carRank(CAR.pts):'Unranked',p=el('div','poster'),x0=e||CAL[CAR.wk][CAL[CAR.wk].length-1];
     p.style.backgroundImage='linear-gradient(rgba(7,8,12,.5),rgba(7,8,12,.93)),url('+postcard(x0.city,x0.surf||'clay')+')';
     if(e){el('div','pk',e.city+', '+CTIER[e.t].n,p);el('div','pr',carRn(e)+', '+FMTN[carFmt(e)].toLowerCase(),p);
@@ -2268,7 +2270,7 @@ function drillBounce(){const d=drill;if(d.done||ball.last!=='p')return;d.done=tr
 function drillEnd(call){const d=drill;
   if(d.k==='tut'){const st=TUT[d.step];if(!d.pass&&st&&d.lastIn&&st.ok(d,true,d.lastX))d.pass=true;if(d.pass)d.step++;const fin=d.step>=TUT.length;
     pts=[d.step,TUT.length];paintScore();state='point';timer=fin?-99:.6;canCh=false;showChal();ball.srv=false;say(fin?'Tutorial complete':d.pass?'':'Try again',fin?'You know the swipes':'');d.pass=false;
-    if(fin){try{localStorage.setItem('gct.tut','1')}catch(e){}setTimeout(()=>{if(drill===d)$('pzQuit').click()},2600)}return}
+    if(fin){TUTM=true;try{localStorage.setItem('gct.tut','1')}catch(e){}setTimeout(()=>{if(drill===d)$('pzQuit').click()},2600)}return}
   if(d.k==='prac'){d.balls=(d.balls||0)+1;pts=[d.score,d.balls];paintScore();state='point';timer=.5;canCh=false;showChal();ball.srv=false;say('','');return}
   d.left--;pts=[d.score,d.left];paintScore();state='point';timer=.75;canCh=false;showChal();ball.srv=false;
   say(call==='Winner'||call==='Ace'?'':(call||''),'');
