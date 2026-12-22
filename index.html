@@ -162,8 +162,9 @@ table.rkt{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 4px}t
 <div class="lab">Court</div>
 <div class="sfs" role="group" aria-label="Court surface"><button class="sf on" type="button" data-sf="grass"><i style="background:#46984f"></i>Grass</button><button class="sf" type="button" data-sf="clay"><i style="background:#c56941"></i>Clay</button><button class="sf" type="button" data-sf="hard"><i style="background:#2b61a6"></i>Hard</button></div>
 <div class="tabs" role="tablist"><button class="tab on" type="button" role="tab" data-tab="quick">Match</button><button class="tab" type="button" role="tab" data-tab="career">Career</button><button class="tab" type="button" role="tab" data-tab="tour">Tournament</button><button class="tab" type="button" role="tab" data-tab="drill">Drills</button><button class="tab" type="button" role="tab" data-tab="how">Settings</button></div>
-<div class="pane on" id="pane-home"><div id="homeBox"></div><button id="hPlay" type="button" class="primary">Quick match</button><button id="hDaily" type="button" class="ghost on">Daily challenge</button><button id="hTut" type="button" class="ghost on">Tutorial</button></div>
-<div class="pane" id="pane-train"><div id="trainBox"></div></div>
+<div class="pane on" id="pane-home"><div id="homeBox"></div><button id="hPlay" type="button" class="primary">Quick match</button><button id="hDaily" type="button" class="ghost on">Daily challenge</button><button id="hPrac" type="button" class="ghost on">Practice drills</button><button id="hTut" type="button" class="ghost on">Tutorial</button></div>
+<div class="pane" id="pane-train"><button type="button" class="back" data-go="home">Back</button><div id="trainBox"></div></div>
+<div class="pane" id="pane-rank"><div id="rankBox"></div></div>
 <div class="pane" id="pane-me"><div id="meBox"></div><button id="hLog" type="button" class="ghost on">Session log</button></div>
 <div class="pane" id="pane-profile"><div id="profileBox"></div><button id="hSet" type="button" class="ghost on">Settings</button><button id="hDbg" type="button" class="ghost on" style="display:none">Debug tools</button></div>
 <div class="pane" id="pane-debug"><button type="button" class="back" data-go="profile">Back</button><div id="dbgBox"></div></div>
@@ -224,10 +225,10 @@ body{font-family:var(--body);font-weight:400}
 #pz{background:rgba(7,12,38,.78)}
 #pz .card{min-height:0;max-width:420px;background-color:var(--cobalt);border:0;border-radius:0;box-shadow:8px 8px 0 var(--navy);padding:22px 20px}
 #pz h1{font-style:italic;font-weight:800;letter-spacing:-.01em;font-size:44px;text-shadow:4px 4px 0 var(--navy)}
-#careerBox .rk,#profileBox .rk,#trainBox .rk,#meBox .rk{font-family:var(--display);font-style:italic;font-weight:800;font-size:44px;line-height:1;color:#fff;text-shadow:4px 4px 0 var(--navy);margin:2px 0 6px}
-#careerBox .ln,#profileBox .ln,#trainBox .ln,#meBox .ln{font-size:14px;color:rgba(255,255,255,.9);margin:0 0 6px}#careerBox .msg,#profileBox .msg,#trainBox .msg,#meBox .msg{background:var(--navy);padding:10px 12px;font-size:14px;margin:10px 0 4px;border-left:5px solid var(--ball)}
-#careerBox .ev,#profileBox .ev,#trainBox .ev,#meBox .ev{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-align:left;padding:11px 14px 12px}#careerBox .ev small,#profileBox .ev small,#trainBox .ev small,#meBox .ev small{font-style:normal;font-weight:400;font-size:11px;opacity:.8;text-align:right;text-transform:none;line-height:1.2}#careerBox .ev,#profileBox .ev,#trainBox .ev,#meBox .ev{width:calc(100% - 8px)}
-#careerBox .ev:disabled,#profileBox .ev:disabled,#trainBox .ev:disabled,#meBox .ev:disabled{opacity:.45}#careerBox .bar,#profileBox .bar,#trainBox .bar,#meBox .bar{height:8px;background:var(--navy);margin:8px 0 2px}#careerBox .bar i,#profileBox .bar i,#trainBox .bar i,#meBox .bar i{display:block;height:100%;background:var(--ball)}
+#careerBox .rk,#profileBox .rk,#trainBox .rk,#meBox .rk,#rankBox .rk{font-family:var(--display);font-style:italic;font-weight:800;font-size:44px;line-height:1;color:#fff;text-shadow:4px 4px 0 var(--navy);margin:2px 0 6px}
+#careerBox .ln,#profileBox .ln,#trainBox .ln,#meBox .ln,#rankBox .ln{font-size:14px;color:rgba(255,255,255,.9);margin:0 0 6px}#careerBox .msg,#profileBox .msg,#trainBox .msg,#meBox .msg,#rankBox .msg{background:var(--navy);padding:10px 12px;font-size:14px;margin:10px 0 4px;border-left:5px solid var(--ball)}
+#careerBox .ev,#profileBox .ev,#trainBox .ev,#meBox .ev,#rankBox .ev{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-align:left;padding:11px 14px 12px}#careerBox .ev small,#profileBox .ev small,#trainBox .ev small,#meBox .ev small,#rankBox .ev small{font-style:normal;font-weight:400;font-size:11px;opacity:.8;text-align:right;text-transform:none;line-height:1.2}#careerBox .ev,#profileBox .ev,#trainBox .ev,#meBox .ev,#rankBox .ev{width:calc(100% - 8px)}
+#careerBox .ev:disabled,#profileBox .ev:disabled,#trainBox .ev:disabled,#meBox .ev:disabled,#rankBox .ev:disabled{opacity:.45}#careerBox .bar,#profileBox .bar,#trainBox .bar,#meBox .bar,#rankBox .bar{height:8px;background:var(--navy);margin:8px 0 2px}#careerBox .bar i,#profileBox .bar i,#trainBox .bar i,#meBox .bar i,#rankBox .bar i{display:block;height:100%;background:var(--ball)}
 .card .tabs{display:none}
 .card .back{display:inline-block;width:auto;background:transparent;border:0;border-bottom:2px solid rgba(255,255,255,.5);border-radius:0;color:#fff;font-family:var(--body);font-weight:500;font-size:15px;padding:2px 0 3px;margin:0 0 18px;cursor:pointer}
 #pane-home .primary,#pane-play .primary{margin-top:6px;padding:20px 8px 21px;font-size:26px}#pane-home .ghost,#pane-play .ghost,#pane-after .ghost{padding:16px 8px 17px;font-size:20px;margin-top:16px}
@@ -258,9 +259,9 @@ button:focus-visible{outline:3px solid var(--ball);outline-offset:3px}
 .card .ctabs button.on{background:var(--ball);color:#07080c}
 .card button.evr{background:var(--navy);border:1px solid var(--line)}.card button.evr img{border-radius:5px;border-color:var(--line)}.card button.evr .tx span{font-size:20px}
 .brk div{background:var(--navy);border-radius:5px}.brk div.n{background:var(--hot);color:#07080c}
-#careerBox .rk,#profileBox .rk,#trainBox .rk,#meBox .rk{text-shadow:none;font-size:52px}
-#careerBox .msg,#profileBox .msg,#trainBox .msg,#meBox .msg{border-radius:10px;border-left:4px solid var(--ball)}
-#careerBox .bar,#profileBox .bar,#trainBox .bar,#meBox .bar{background:var(--line);border-radius:4px;overflow:hidden}
+#careerBox .rk,#profileBox .rk,#trainBox .rk,#meBox .rk,#rankBox .rk{text-shadow:none;font-size:52px}
+#careerBox .msg,#profileBox .msg,#trainBox .msg,#meBox .msg,#rankBox .msg{border-radius:10px;border-left:4px solid var(--ball)}
+#careerBox .bar,#profileBox .bar,#trainBox .bar,#meBox .bar,#rankBox .bar{background:var(--line);border-radius:4px;overflow:hidden}
 #cbar{background:#0e1018;border-top:1px solid var(--line)}#cbar button{color:#8f96a8}#cbar button.on{color:var(--ball)}#cbar button.on i{background:rgba(215,245,47,.14)}
 #end #looks button{border-radius:8px;border:1px solid var(--line)}#alrow,#realb,#alcal,#alcv,.rowb,.evb{border-radius:8px}#alrow,#realb{border:1px solid #4a5068}#alctl button{border-radius:8px;border:1px solid #4a5068}
 #how li{border-left-color:var(--hot)}
@@ -288,6 +289,10 @@ button:focus-visible{outline:3px solid var(--ball);outline-offset:3px}
 .shotmap{background:#0e1018;border:1px solid var(--line);border-radius:10px;padding:8px}.shotmap svg{display:block;width:100%;max-width:300px;margin:0 auto}
 .pcard{border-radius:18px;border:2px solid var(--ball);background:#141722;padding:16px 16px 18px;margin:0 0 4px}.pcard .pt{display:flex;justify-content:space-between;font:italic 800 28px/1 var(--display);text-transform:uppercase}.pcard .pt small{display:block;font:600 11px var(--body);color:#a7adbb;text-transform:none;font-style:normal;margin-bottom:3px}.pcard .pf svg{display:block;width:150px;height:190px;margin:2px auto 6px}
 .pcard .pn{text-align:center;font:italic 800 34px/1 var(--display);text-transform:uppercase}.pcard .pl{text-align:center;font-size:13px;color:#c9cedb;margin:4px 0 12px}.pcard .pa{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pcard .pa div{background:#07080c;border-radius:8px;padding:8px 4px;text-align:center;font:600 11px var(--body);color:#a7adbb}.pcard .pa b{display:block;font:italic 800 26px/1 var(--display);color:#fff}
+#cbar button i{position:relative}#cbar button.dot i::after{content:"";position:absolute;top:2px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--hot);border:2px solid #0e1018}
+.goal{background:var(--navy);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline}.goal b{font:700 18px var(--display);text-transform:uppercase;letter-spacing:.02em}.goal span{font-size:12px;color:#c9cedb}.goal .bar{grid-column:1/-1;margin:2px 0 0!important}.goal.done b{color:var(--ball)}
+.msl{display:grid;grid-template-columns:1fr 1fr;gap:6px}.msl div{display:flex;justify-content:space-between;gap:6px;background:var(--navy);border-radius:8px;padding:7px 9px;font-size:12px;color:#c9cedb}.msl div b{color:var(--hot);font-weight:700;white-space:nowrap}.msl div.done{color:#fff}.msl div.done b{color:var(--ball)}
+.card .wheel button.can b{color:var(--hot)}#pane-home.hp #hPrac{grid-column:1/-1;margin:0;padding:12px;font-size:17px}
 /* TV scoreboard */
 #bug{transform:none;left:12px;background:#fff;color:var(--tvnavy);border-left:6px solid var(--tv);box-shadow:0 4px 0 rgba(0,0,0,.45)}
 #bug .row{font-style:normal;font-weight:700;letter-spacing:.02em}#bug .row+.row{border-top:1px solid #c9d2e3}
@@ -751,12 +756,14 @@ const BUILD='22 Dec, build 2',LG={a:[],fn:0,fs:0,slow:0,worst:0,last:''};try{con
 function lg(t){try{const d=new Date(),z=n=>('0'+n).slice(-2);LG.a.push(z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())+' '+t);let n=0;for(const x of LG.a)n+=x.length;while(n>300000&&LG.a.length>1)n-=LG.a.shift().length;try{localStorage.setItem('gct.log',JSON.stringify(LG.a))}catch(e){}}catch(e){}}
 // the career bar belongs to the bottom edge of the screen itself, and shows only while the career menu is open
 function barShow(){try{let cb=document.getElementById('cbar');
-  if(!cb){cb=document.createElement('div');cb.id='cbar';document.body.appendChild(cb);const IC={home:'<path d="M4 11.500 12 4.500l8 7M6.500 10v9.500h11V10M10 19.500v-5h4v5"/>',career:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.5 4.5 3.5 4.7M17 6h3c0 3-1.5 4.500-3.5 4.7M12 14v4M8.500 20h7"/>',
-      train:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',me:'<path d="M4 20v-6h5v6M9.5 20V9h5v11M15 20v-8h5v8"/>',profile:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>'};
-    [['career','Career'],['train','Train'],['home','Home'],['me','Stats'],['profile','Profile']].forEach(t=>{const b=document.createElement('button');b.type='button';b.dataset.t=t[0];b.innerHTML='<i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[t[0]]+'</svg></i><span>'+t[1]+'</span>';
+  if(!cb){cb=document.createElement('div');cb.id='cbar';document.body.appendChild(cb);const IC={home:'<path d="M8.500 5.500v13l11-6.500z"/>',rank:'<path d="M4 20v-6h5v6M9.500 20V9h5v11M15 20v-8h5v8"/>',career:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>',
+      train:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',me:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.500 4.500 3.500 4.700M17 6h3c0 3-1.500 4.500-3.500 4.700M12 14v4M8.500 20h7"/>',profile:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>'};
+    [['career','Tour'],['rank','Rankings'],['home','Play'],['profile','Player'],['me','Goals']].forEach(t=>{const b=document.createElement('button');b.type='button';b.dataset.t=t[0];b.innerHTML='<i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[t[0]]+'</svg></i><span>'+t[1]+'</span>';
       b.addEventListener('click',()=>{audioInit();go(t[0]);try{$('end').scrollTop=0}catch(x){}});cb.appendChild(b)})}
   const on=$('end').classList.contains('on')&&tutDone(),act=TABP[curPane]||'';if(cb._on!==on){cb._on=on;cb.style.display=on?'flex':'none'}
-  if(cb._a!==act){cb._a=act;for(const b of cb.children)b.className=(b.dataset.t==='home'?'mid ':'')+(b.dataset.t===act?'on':'')}}catch(e){}}
+  if(cb._a!==act){cb._a=act;for(const b of cb.children)b.className=(b.dataset.t==='home'?'mid ':'')+(b.dataset.t===act?'on':'')}
+  {const op=tabOpen(),D2={career:!CAR.ev,rank:!!CAR.rNew,me:!!CAR.gNew,profile:ATTR.some(A=>{const v=CAR.at[A[0]]||2;return v<10&&CAR.xp>=v*v})},sig=(op?1:0)+Object.keys(D2).map(k=>D2[k]?1:0).join('')+act;
+    if(cb._d!==sig){cb._d=sig;for(const b of cb.children){const t=b.dataset.t;b.style.display=(t==='rank'||t==='me')&&!op?'none':'';b.classList.toggle('dot',!!D2[t]&&t!==act)}}}}catch(e){}}
 function lgFrame(dt){LG.fn++;LG.fs+=dt;if(dt>.05)LG.slow++;if(dt>LG.worst)LG.worst=dt}
 function lgSnap(){try{const X=MST&&MST.x;return'score '+JSON.stringify(games)+' '+JSON.stringify(pts)+', state '+state+', server '+(server?'him':'you')+' serve '+serveNo+', you at '+me.x.toFixed(1)+','+me.y.toFixed(1)+(me.net?' net':'')+', him at '+cpu.x.toFixed(1)+','+cpu.y.toFixed(1)+', ball '+ball.x.toFixed(1)+','+ball.y.toFixed(1)+','+ball.z.toFixed(1)+' last '+ball.last+' bounces '+ball.b+' rally '+(ball.n||0)+
     (X?'\n  your last shots: '+X.p.slice(-5).map(s=>s[0]+' '+['Perfect','OK','Mistimed'][s[1]]+' '+s[2]+'ms pw'+s[7]+' from '+s[3]).join(' | ')+'\n  his last shots: '+X.c.slice(-5).map(s=>s[0]+' pr'+s[1]+(s[2]?' MISS':'')).join(' | '):'')}catch(e){return'snapshot failed '+e.message}}
@@ -832,17 +839,17 @@ function renderDebug(){const box=$('dbgBox');if(!box)return;box.innerHTML='';con
   const off=el('button','ghost on','Turn debug tools off');off.type='button';off.addEventListener('click',()=>{DBG.on=false;DBG.speed=1;DBG.freeze=false;DBG.scene='';DPAR.forEach(x=>DBG.v[x[0]]=1);try{localStorage.setItem('gct.dbgon','0')}catch(e){}dbgShow();go('home')})}
 // ---------- menu navigation: home, then one level down ----------
 let nextPane='',lastStart=null,curPane='home';
-const PSUB={debug:'Debug tools',home:'Home',play:'',quick:'Quick match',career:'Career',how:'Settings',daily:'Daily challenge',train:'Training',me:'Stats',profile:'Profile',log:'Session log'},
-  TABP={home:'home',quick:'home',daily:'home',career:'career',train:'train',me:'me',stats:'me',log:'me',profile:'profile',how:'profile',debug:'profile'};
-let TUTM=false;function tutDone(){if(TUTM)return true;try{return localStorage.getItem('gct.tut')==='1'}catch(e){return true}}
-function go(name,keep){if(name==='play')name='home';if(!tutDone()&&name!=='home'&&name!=='how'&&name!=='after'&&name!=='debug'&&name!=='log')name='home';   // a first visit starts with the tutorial: nothing else opens until it is done
+const PSUB={debug:'Debug tools',home:'Play',play:'',quick:'Quick match',career:'Tour',rank:'Rankings',how:'Settings',daily:'Daily challenge',train:'Practice',me:'Goals',profile:'Player',log:'Session log'},
+  TABP={home:'home',quick:'home',daily:'home',train:'home',career:'career',rank:'rank',me:'me',stats:'me',log:'me',profile:'profile',how:'profile',debug:'profile'};
+const tabOpen=()=>CAR.events>=1||CAR.pts>0;let TUTM=false;function tutDone(){if(TUTM)return true;try{return localStorage.getItem('gct.tut')==='1'}catch(e){return true}}
+function go(name,keep){if(name==='play')name='home';if(!tutDone()&&name!=='home'&&name!=='how'&&name!=='after'&&name!=='debug'&&name!=='log')name='home';if((name==='rank'||name==='me')&&!tabOpen())name='home';if(name==='rank'&&CAR.rNew){CAR.rNew=0;carSave()}if(name==='me'&&CAR.gNew){CAR.gNew=0;carSave()}   // a first visit starts with the tutorial: nothing else opens until it is done
 curPane=name;lg('menu: '+name);if(name==='log')try{$('lgText').value=lgText()}catch(x){}document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id==='pane-'+name));
   const st=$('stats');if(st)st.style.display=name==='after'?'':'none';
   if(!keep||name==='home'){if(name!=='after'&&name!=='career'||!keep)$('endTitle').textContent='Red Dirt';if(PSUB[name]!=null)$('endScore').textContent=PSUB[name]}
   if(name==='play'){let td=false;try{td=localStorage.getItem('gct.tut')==='1'}catch(e){}$('pTut').textContent=td?'Tutorial':'Start with the tutorial';$('pTut').className=td?'ghost on':'primary';$('pQuick').className=td?'primary':'primary second';$('pPrac').style.display=td?'':'none';
     const pp=$('pane-play');if(pp&&pp.insertBefore){if(td)pp.insertBefore($('pQuick'),$('pTut'));else pp.insertBefore($('pTut'),$('pQuick'))}}
   if(name==='home'){const d=dailyState();$('hDaily').textContent='Daily challenge'+(d.done?': done':'')}
-  if(name==='daily')renderDaily();if(name==='career')renderCareer();if(name==='quick')renderOpps();if(name==='debug')renderDebug();if(name==='train')renderTrain();if(name==='me')renderMe();if(name==='profile')renderProfile();if(name==='home'){const td=tutDone();$('hTut').className=td?'ghost on':'primary';$('hTut').textContent=td?'Tutorial':'Start the tutorial';$('hPlay').className=td?'primary':'ghost on';$('hPlay').style.display=$('hDaily').style.display=td?'':'none';renderHome(td)}dbgShow();barShow();
+  if(name==='daily')renderDaily();if(name==='career')renderCareer();if(name==='quick')renderOpps();if(name==='debug')renderDebug();if(name==='train')renderTrain();if(name==='me')renderMe();if(name==='rank')renderRank();if(name==='profile')renderProfile();if(name==='home'){const td=tutDone();$('hTut').className=td?'ghost on':'primary';$('hTut').textContent=td?'Tutorial':'Start the tutorial';$('hPlay').className=td?'primary':'ghost on';$('hPlay').style.display=$('hDaily').style.display=$('hPrac').style.display=td?'':'none';renderHome(td)}dbgShow();barShow();
   $('end').scrollTop=0}
 // ---------- daily challenge: one opponent and one goal a day, the same for everyone, in a single tiebreak ----------
 const DGOAL=[['Win the tiebreak',()=>true],['Win, and hit at least 5 winners',()=>MST.win[0]>=5],['Win with no more than 3 errors',()=>MST.err[0]<=3],['Win, and take at least 3 points at the net',()=>MST.netW>=3],['Win by 4 points or more',()=>pts[0]-pts[1]>=4],['Win without a double fault',()=>MST.df[0]===0],['Win a rally of 8 shots or more on the way',()=>MST.long>=8]];
@@ -1147,8 +1154,8 @@ const MILES=[['w1','First win',()=>CAR.w>=1,1],['w10','10 wins',()=>CAR.w>=10,2]
   ['c1','Played a Challenger',()=>CAR.maxT>=1,1],['a1','Played a tour event',()=>CAR.maxT>=2,2],['m1','Played a Masters 1000',()=>CAR.maxT>=4,3],['g1','Played a Grand Slam',()=>CAR.maxT>=5,4],['rv','Beat a rival',()=>CAR.riv.some(x=>x.w>0),2],['gs','Won a Grand Slam',()=>(CAR.slams||0)>=1,20]];
 // goals and milestones just reached: pays the skill points and returns the lines to show
 function carChecks(){let out='';if(CAR.pts>0)CAR.se.top=Math.min(CAR.se.top,carRank(CAR.pts));
-  CAR.goals.forEach(g=>{if(!g.done&&goalNow(g)>=g.n){g.done=1;CAR.xp+=g.xp;out+=' Season goal reached: '+goalTxt(g).toLowerCase()+', +'+g.xp+' skill points.'}});
-  MILES.forEach(m=>{if(!CAR.ms[m[0]]&&m[2]()){CAR.ms[m[0]]=1;CAR.xp+=m[3];out+=' Milestone: '+m[1].toLowerCase()+', +'+m[3]+(m[3]===1?' skill point.':' skill points.')}});return out}
+  CAR.goals.forEach(g=>{if(!g.done&&goalNow(g)>=g.n){g.done=1;CAR.xp+=g.xp;CAR.gNew=1;out+=' Season goal reached: '+goalTxt(g).toLowerCase()+', +'+g.xp+' skill points.'}});
+  MILES.forEach(m=>{if(!CAR.ms[m[0]]&&m[2]()){CAR.ms[m[0]]=1;CAR.xp+=m[3];CAR.gNew=1;out+=' Milestone: '+m[1].toLowerCase()+', +'+m[3]+(m[3]===1?' skill point.':' skill points.')}});return out}
 function carYearEnd(){const S=CAR.se,now=CAR.pts>0?carRank(CAR.pts):0,dn=CAR.goals.filter(g=>g.done).length;
   CAR.last='Season '+(CAR.yr-1)+': '+S.w+' won, '+S.l+' lost, '+S.titles+(S.titles===1?' title':' titles')+'. '+(S.r0?'Started no. '+S.r0:'Started unranked')+', finished '+(now?'no. '+now:'unranked')+'.'+(S.best?' Best win: '+S.best.n+', no. '+S.best.rk+'.':'')+' Season goals: '+dn+' of '+CAR.goals.length+'.';
   CAR.yeMsg='The season is over. '+CAR.last;CAR.se={w:0,l:0,titles:0,sw:{clay:0,hard:0,grass:0},riv:0,best:null,r0:now,top:now||9999};CAR.goals=carNewGoals();
@@ -1184,13 +1191,13 @@ function carEnd(won){const e=CAR.ev;if(!e)return;const t=CTIER[e.t],wasP=CAR.pts
   else{CAR.l++;got=carOut(e);fin='Out in the '+rn+' in '+e.city+'. '+got+(got===1?' point.':' points.')}
   if(fin){const d=carBank(e,got);CAR.msg=fin+(d?' Dropped off: '+d.c+', '+d.p+'.':'');CAR.ev=null;carNextWeek();carTab=CAR.ev?'sched':'cal';if(CAR.yeMsg){CAR.msg+=' '+CAR.yeMsg;CAR.yeMsg=''}}else carTab='sched';
   CAR.msg+=' +'+sk+(sk===1?' skill point.':' skill points.')+rivMsg;
-  const now=carRank(CAR.pts);if(now!==was)CAR.msg+=' Ranking: '+(wasP>0?was:'unranked')+' to '+(CAR.pts>0?now:'unranked')+'.';CAR.msg+=carChecks();carSave();renderCareer();nextPane='career';setTimeout(()=>{if(tourFmt&&state==='over'){FMT=tourFmt;tourFmt=null}},0)}
-function renderCareer(){if(carTab!=='cal'&&carTab!=='rank')carTab='sched';const box=$('careerBox');if(!box)return;box.innerHTML='';if(CAR.msg&&CAR.msg!==LG.last){LG.last=CAR.msg;lg('career: '+CAR.msg)}try{if($('endTitle').textContent==='Red Dirt')$('endScore').textContent='Career'}catch(x){}
+  const now=carRank(CAR.pts);if(now!==was){CAR.rNew=1;CAR.msg+=' Ranking: '+(wasP>0?was:'unranked')+' to '+(CAR.pts>0?now:'unranked')+'.'}CAR.msg+=carChecks();if(tabOpen()&&!CAR.unl){CAR.unl=1;if(CAR.events<=1)CAR.msg+=' Rankings and Goals are now open in the bar below.'}carSave();renderCareer();nextPane='career';setTimeout(()=>{if(tourFmt&&state==='over'){FMT=tourFmt;tourFmt=null}},0)}
+function renderCareer(){if(carTab!=='cal')carTab='sched';const box=$('careerBox');if(!box)return;box.innerHTML='';if(CAR.msg&&CAR.msg!==LG.last){LG.last=CAR.msg;lg('career: '+CAR.msg)}try{if($('endTitle').textContent==='Red Dirt')$('endScore').textContent='Tour'}catch(x){}
   const el=(tag,cls,txt,par)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;(par||box).appendChild(x);return x},btn=(cls,txt,fn,par)=>{const b=el('button',cls,txt,par);b.type='button';if(fn)b.addEventListener('click',fn);return b},
     rk=carRank(CAR.pts),e=CAR.ev,SN={clay:'Clay',hard:'Hard court',grass:'Grass'};
   el('div','rk',CAR.pts>0?'No. '+rk:'Unranked');el('p','ln',CAR.pts+' points. Season '+CAR.yr+', week '+(CAR.wk+1)+' of '+CAL.length+', '+CMON[CAR.wk]+'. '+CAR.xp+(CAR.xp===1?' skill point.':' skill points.'));
   if(CAR.msg)el('div','msg',CAR.msg);
-  {const tabs=el('div','ctabs c3');[['sched','Today'],['cal','Calendar'],['rank','Rankings']].forEach(t=>btn(carTab===t[0]?'on':'',t[1],()=>{carTab=t[0];renderCareer()},tabs))}
+  {const tabs=el('div','ctabs c3');tabs.style.gridTemplateColumns='1fr 1fr';[['sched','Today'],['cal','Road map']].forEach(t=>btn(carTab===t[0]?'on':'',t[1],()=>{carTab=t[0];renderCareer()},tabs))}
   carSection(box,carTab)}
 function renderProfile(){const box=$('profileBox');if(!box)return;box.innerHTML='';const el=(tag,cls,txt,par)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;(par||box).appendChild(x);return x},kc=i=>KITC[((i|0)%KITC.length+KITC.length)%KITC.length][1],flip=(t,v)=>{const b=el('button','ghost on',t);b.type='button';b.addEventListener('click',()=>{profSide=v;renderProfile();try{$('end').scrollTop=0}catch(x){}})};
   if(profSide){flip('Flip back to your card',0);carSection(box,'kit');carSection(box,'player');return}
@@ -1202,24 +1209,29 @@ function renderProfile(){const box=$('profileBox');if(!box)return;box.innerHTML=
   el('div','pn','Season '+(CAR.yr||1),C);el('div','pl',CAR.titles+(CAR.titles===1?' title, ':' titles, ')+CAR.w+' won, '+CAR.l+' lost',C);
   const g=el('div','pa',null,C);ATTR.forEach(A=>{const d=el('div',null,null,g);el('b',null,CAR.at[A[0]]||2,d);d.appendChild(document.createTextNode(AB[A[0]]||A[1]))});
   el('div','pl','Surface form: clay '+(CAR.sform.clay||0).toFixed(1)+', hard '+(CAR.sform.hard||0).toFixed(1)+', grass '+(CAR.sform.grass||0).toFixed(1),C).style.margin='12px 0 0';
-  flip('Flip the card: kit and record',1)}
-function renderTrain(){const box=$('trainBox');if(!box)return;box.innerHTML='';const el=(tag,cls,txt,par)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;(par||box).appendChild(x);return x};
+  skillWheel(box,renderProfile);flip('Flip the card: kit and record',1)}
+function skillWheel(box,again){const el=(tag,cls,txt,par)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;(par||box).appendChild(x);return x};
   const AD={pw:'target',sp:'net',tm:'rally',sv:'serve',ct:'target',nv:'return'},n=ATTR.length,R=92,cx=150,cy=140,pt=(i,rr)=>[cx+Math.sin(i*2*Math.PI/n)*rr,cy-Math.cos(i*2*Math.PI/n)*rr],pp=k=>ATTR.map((A,i)=>pt(i,R*(k||(CAR.at[A[0]]||2)/10)).map(v=>v.toFixed(1)).join(',')).join(' ');
   if(!ATTR.some(A=>A[0]===trSel))trSel='tm';
-  el('div','lab',CAR.xp+(CAR.xp===1?' skill point':' skill points')+' to spend');
+  el('div','lab',CAR.xp+(CAR.xp===1?' skill point':' skill points')+' to spend').style.marginTop='16px';
   const W=el('div','wheel');let g='';[.2,.4,.6,.8,1].forEach(k=>g+='<polygon points="'+pp(k)+'" fill="none" stroke="#2a2f40"/>');ATTR.forEach((A,i)=>{const p=pt(i,R);g+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'" stroke="#2a2f40"/>'});
   W.innerHTML='<svg viewBox="0 0 300 280" aria-hidden="true">'+g+'<polygon points="'+pp(0)+'" fill="rgba(215,245,47,.22)" stroke="#d7f52f" stroke-width="2" stroke-linejoin="round"/></svg>';
-  ATTR.forEach((A,i)=>{const p=pt(i,R+34),b=el('button',A[0]===trSel?'on':'',null,W),v=document.createElement('b');b.type='button';v.textContent=CAR.at[A[0]]||2;b.appendChild(v);b.appendChild(document.createTextNode(A[1]));b.style.left=(p[0]/3).toFixed(1)+'%';b.style.top=(p[1]/2.8).toFixed(1)+'%';b.addEventListener('click',()=>{trSel=A[0];renderTrain()})});
+  ATTR.forEach((A,i)=>{const p=pt(i,R+34),lv=CAR.at[A[0]]||2,b=el('button',(A[0]===trSel?'on':'')+(lv<10&&CAR.xp>=lv*lv?' can':''),null,W),v=document.createElement('b');b.type='button';v.textContent=lv;b.appendChild(v);b.appendChild(document.createTextNode(A[1]));b.style.left=(p[0]/3).toFixed(1)+'%';b.style.top=(p[1]/2.8).toFixed(1)+'%';b.addEventListener('click',()=>{trSel=A[0];again()})});
   {const A=ATTR.find(x=>x[0]===trSel),lv=CAR.at[A[0]]||2,cost=lv*lv,P=el('div','today'),dr=DRILLS.find(x=>x.k===AD[A[0]]);el('div','rd',A[2],P);el('div','vs',A[1]+' '+lv+' of 10',P);
-    const can=lv<10&&CAR.xp>=cost,u=el('button',can?'primary':'ghost on',lv>=10?'Maxed':'Raise to '+(lv+1)+' for '+cost+(cost===1?' skill point':' skill points'),P);u.type='button';u.disabled=!can;u.addEventListener('click',()=>{if(!can)return;CAR.xp-=cost;CAR.at[A[0]]=lv+1;carSave();renderTrain()});
+    const can=lv<10&&CAR.xp>=cost,u=el('button',can?'primary':'ghost on',lv>=10?'Maxed':'Raise to '+(lv+1)+' for '+cost+(cost===1?' skill point':' skill points'),P);u.type='button';u.disabled=!can;u.addEventListener('click',()=>{if(!can)return;CAR.xp-=cost;CAR.at[A[0]]=lv+1;carSave();again()});
     if(lv<10&&!can)el('p','mt','You have '+CAR.xp+'. Matches, training, goals and milestones earn more.',P);
-    const d=el('button','ghost on','Practise it: '+dr.name.toLowerCase(),P);d.type='button';d.addEventListener('click',()=>{audioInit();nextPane='train';lastStart=()=>startDrill(dr.k);startDrill(dr.k)})}
-  el('div','lab','Career training').style.marginTop='16px';{const b=el('button','ghost on',CAR.trained?'Training done for today':'Today: '+(DRILLS.find(x=>x.k===trainKey())||{}).name.toLowerCase()+', earns skill points');b.type='button';b.disabled=!!CAR.trained;b.addEventListener('click',carTrain)}
-  el('p','ln','One session a day counts for your career: 7 of 20 earns a skill point, 14 earns two.');el('div','lab','All drills').style.marginTop='14px';
+    const d=el('button','ghost on','Practise it: '+dr.name.toLowerCase(),P);d.type='button';d.addEventListener('click',()=>{audioInit();nextPane='profile';lastStart=()=>startDrill(dr.k);startDrill(dr.k)})}}
+function renderTrain(){const box=$('trainBox');if(!box)return;box.innerHTML='';const el=(tag,cls,txt,par)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;(par||box).appendChild(x);return x};
+  el('div','lab','Career training');{const b=el('button','primary',CAR.trained?'Training done for today':'Today: '+(DRILLS.find(x=>x.k===trainKey())||{}).name.toLowerCase()+', earns skill points');b.type='button';b.disabled=!!CAR.trained;b.addEventListener('click',carTrain)}
+  el('p','ln','One session a day counts for your career: 7 of 20 earns a skill point, 14 earns two.');el('div','lab','Drills, as often as you like').style.marginTop='14px';
   DRILLS.forEach(d=>{let best=0;try{best=parseInt(localStorage.getItem('gct.drill.'+d.k))||0}catch(e){}const b=el('button','ghost on ev'),a=document.createElement('span'),m=document.createElement('small');b.type='button';a.textContent=d.name;m.textContent=d.sub+(best&&d.k!=='tut'&&d.k!=='prac'?'. Best '+best+' of 20':'');b.appendChild(a);b.appendChild(m);
     b.addEventListener('click',()=>{audioInit();nextPane='train';lastStart=()=>startDrill(d.k);startDrill(d.k)})})}
 function renderMe(){const box=$('meBox');if(!box)return;box.innerHTML='';const el=(tag,cls,txt,par)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;(par||box).appendChild(x);return x},r=recs();
-  {const has=MST&&MST.x&&MST.x.pt.length;el('div','lab',has?'Last match':'Match report');
+  el('div','lab','Season '+(CAR.yr||1)+' goals');CAR.goals.forEach(g=>{const now=g.k==='rank'?(g.done?1:0):Math.min(goalNow(g),g.n),tot=g.k==='rank'?1:g.n,w=el('div','goal'+(g.done?' done':''));el('b',null,goalTxt(g),w);el('span',null,g.done?'Done, +'+g.xp:g.k==='rank'?(CAR.se.top<9999?'Best no. '+CAR.se.top:'Unranked')+', +'+g.xp:now+' of '+tot+', +'+g.xp,w);const b=el('div','bar',null,w),i=document.createElement('i');i.style.width=Math.round(100*now/tot)+'%';b.appendChild(i)});
+  el('div','lab','Trophies').style.marginTop='16px';el('p','ln',CAR.titles?CAR.titles+(CAR.titles===1?' title':' titles')+((CAR.slams||0)?', '+CAR.slams+(CAR.slams===1?' Grand Slam':' Grand Slams'):'')+'. '+CAR.w+' matches won, '+CAR.l+' lost.':'No titles yet. '+CAR.w+' matches won, '+CAR.l+' lost.');
+  {const dn=MILES.filter(m=>CAR.ms[m[0]]).length;el('div','lab','Milestones: '+dn+' of '+MILES.length).style.marginTop='16px';const L=el('div','msl');MILES.forEach(m=>{const w=el('div',CAR.ms[m[0]]?'done':'',null,L);el('span',null,m[1],w);el('b',null,CAR.ms[m[0]]?'Done':'+'+m[3],w)})}
+  if(CAR.last){el('div','lab','Last season').style.marginTop='16px';el('p','ln',CAR.last)}
+  {const has=MST&&MST.x&&MST.x.pt.length;el('div','lab',has?'Last match':'Match report').style.marginTop='16px';if(0)el('div','lab',has?'Last match':'Match report');
     if(!has)el('p','ln','Play a match and its report shows here: the two of you side by side, and where your shots landed.');
     else{const X=MST.x,avg=a=>a.length?Math.round(a.reduce((q,v)=>q+v,0)/a.length):0,H=el('div','h2h'),hd=el('div','hh',null,H);el('b',null,'You',hd);el('b',null,D.short,hd);
       [['Points won',MST.pts[0],MST.pts[1]],['Winners',MST.win[0],MST.win[1]],['Errors',MST.err[0],MST.err[1]],['Aces',MST.ace[0],MST.ace[1]],['Double faults',MST.df[0],MST.df[1]],['Average shot, km/h',avg(X.sp[0]),avg(X.sp[1])],['Distance run, m',Math.round(X.d[0]),Math.round(X.d[1])]].forEach(q=>{
@@ -1229,9 +1241,7 @@ function renderMe(){const box=$('meBox');if(!box)return;box.innerHTML='';const e
         const M=el('div','shotmap');M.innerHTML='<svg viewBox="0 0 260 290" role="img" aria-label="Where your shots landed on his side of the court">'+g+'</svg>';el('p','ln','His half of the court, net at the bottom. Yellow is a Perfect hit, white OK, orange mistimed.')}
       const b=el('button','ghost on','Full stats from this match');b.type='button';b.addEventListener('click',showFullStats)}}
   el('div','lab','Quick match').style.marginTop='14px';el('p','ln',(r.best||r.top||r.rally||r.serve)?['Best winning run '+(r.best||0),'highest level beaten '+(r.top||'none yet'),'longest rally '+(r.rally||0)+' shots','fastest serve '+(r.serve||0)+' km/h'].join(', ')+'.':'Nothing yet. Play a quick match.');
-  el('div','lab','Career').style.marginTop='14px';el('p','ln',(CAR.pts>0?'Ranked no. '+carRank(CAR.pts):'Unranked')+' with '+CAR.pts+' points. '+CAR.titles+(CAR.titles===1?' title':' titles')+', '+CAR.w+' won and '+CAR.l+' lost in '+CAR.events+(CAR.events===1?' event':' events')+'. Elo '+eloLv(carEq())+'.');
-  if(CAR.last){el('div','lab','Last season').style.marginTop='14px';el('p','ln',CAR.last)}
-  {const dn=MILES.filter(m=>CAR.ms[m[0]]);el('div','lab','Milestones: '+dn.length+' of '+MILES.length).style.marginTop='14px';el('p','ln',(dn.length?'Reached: '+dn.map(m=>m[1].toLowerCase()).join(', ')+'. ':'')+'Next: '+(MILES.filter(m=>!CAR.ms[m[0]]).slice(0,3).map(m=>m[1].toLowerCase()+' (+'+m[3]+')').join(', ')||'none left')+'.')}
+
   el('div','lab','Drill bests').style.marginTop='14px';el('p','ln',DRILLS.filter(d=>d.k!=='tut'&&d.k!=='prac').map(d=>{let b=0;try{b=parseInt(localStorage.getItem('gct.drill.'+d.k))||0}catch(e){}return d.name+' '+b+' of 20'}).join(', ')+'.');
 }
 // the home page: what is next in the career, then the quick ways to play
@@ -1244,7 +1254,8 @@ function renderHome(td){const box=$('homeBox'),pane=$('pane-home');if(!box)retur
     else{el('div','pk','Season '+(CAR.yr||1)+', week '+((CAR.wk||0)+1)+' of '+CAL.length,p);el('div','pn',rk,p);el('div','pr',CAR.w+CAR.l?CAR.titles+(CAR.titles===1?' title, ':' titles, ')+CAR.w+' won, '+CAR.l+' lost':'Start on the Futures tour and work up to the Grand Slams',p);
       const b=el('button','primary',CAR.w+CAR.l?'Pick this week\u2019s event':'Start your career',p);b.type='button';b.addEventListener('click',()=>{audioInit();carTab='cal';go('career')})}
     $('hPlay').className='ghost on';const d=dailyState();el('p','hl','Daily challenge: '+(d.done?'done today':'not played today')+(d.streak?', streak '+d.streak:'')+'.')}catch(x){lg('home error: '+(x&&x.message))}}
-function carRefresh(){renderCareer();if(curPane==='profile')renderProfile();if(curPane==='train')renderTrain()}
+function carRefresh(){renderCareer();if(curPane==='profile')renderProfile();if(curPane==='train')renderTrain();if(curPane==='rank')renderRank();if(curPane==='me')renderMe()}
+function renderRank(){const box=$('rankBox');if(!box)return;box.innerHTML='';const el=(tag,cls,txt,par)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;(par||box).appendChild(x);return x};el('div','rk',CAR.pts>0?'No. '+carRank(CAR.pts):'Unranked');el('p','ln',CAR.pts+' points from your last '+CWIN+' events. Elo '+eloLv(carEq())+'.');{const nx=CTIER.find(t=>t.need>CAR.pts);if(nx){const b=el('div','bar'),i=document.createElement('i');i.style.width=clamp(Math.round(100*CAR.pts/nx.need),0,100)+'%';b.appendChild(i);el('p','ln',(nx.need-CAR.pts)+' more points to enter '+nx.n+' events')}}carSection(box,'rank')}
 // one section of the career, drawn into whichever page asks for it: today, calendar, rankings on the Career page; player and outfits on the Profile page
 function carSection(box,tab){
   const el=(tag,cls,txt,par)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;(par||box).appendChild(x);return x},btn=(cls,txt,fn,par)=>{const b=el('button',cls,txt,par);b.type='button';if(fn)b.addEventListener('click',fn);return b},
@@ -1285,7 +1296,7 @@ function carSection(box,tab){
     {const nx=CTIER.find(t=>t.need>CAR.pts);if(nx){const b=el('div','bar'),i=document.createElement('i');i.style.width=clamp(Math.round(100*CAR.pts/nx.need),0,100)+'%';b.appendChild(i);el('p','ln',(nx.need-CAR.pts)+' more points to enter '+nx.n+' events')}}
     el('div','lab','Surface form').style.marginTop='14px';el('p','ln','Clay '+(CAR.sform.clay||0).toFixed(1)+', hard '+(CAR.sform.hard||0).toFixed(1)+', grass '+(CAR.sform.grass||0).toFixed(1)+' out of 10. It grows with every match on that surface and sharpens your timing and control there.');
     {const q=carEq();el('div','lab','Elo rating: '+eloLv(q)).style.marginTop='14px';el('p','ln','Your attributes play like a level '+q.toFixed(1)+' opponent. Level 1 is about '+eloLv(1)+', level 5 about '+eloLv(5)+', level 10 about '+eloLv(10)+'. Raise attributes to raise it.')}
-    el('p','ln','Raise your attributes on the Train page.');
+    
     const rs=btn('ghost on','Start the career again');rs.style.opacity='.7';rs.addEventListener('click',()=>{if(rs.dataset.sure){CAR={pts:0,titles:0,w:0,l:0,events:0,ev:null,msg:'',xp:0,at:{pw:2,sp:2,tm:2,sv:2,ct:2},res:[],wk:0,yr:1,own:[0,1,2,8]};carInit();carSave();carRefresh()}else{rs.dataset.sure='1';rs.textContent='Tap again to wipe your career'}})}
   else if(tab==='kit'){
     const save=()=>{try{localStorage.setItem('gct.look',JSON.stringify(LOOKS))}catch(x){}applyLooks();carRefresh()},row=(lab,key,none)=>{el('div','lab',lab);const r=el('div','sw');
@@ -1318,7 +1329,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
   document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id==='pane-'+t.dataset.tab))}));
 renderOpps();try{renderCareer()}catch(e){}
-try{document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));$('hPlay').addEventListener('click',()=>go('quick'));$('hTut').addEventListener('click',()=>{audioInit();startDrill('tut')});$('hDaily').addEventListener('click',()=>go('daily'));$('hSet').addEventListener('click',()=>go('how'));
+try{document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));$('hPlay').addEventListener('click',()=>go('quick'));$('hTut').addEventListener('click',()=>{audioInit();startDrill('tut')});$('hDaily').addEventListener('click',()=>go('daily'));$('hPrac').addEventListener('click',()=>go('train'));$('hSet').addEventListener('click',()=>go('how'));
   $('pQuick').addEventListener('click',()=>go('quick'));$('pCareer').addEventListener('click',()=>go('career'));$('pTut').addEventListener('click',()=>{audioInit();startDrill('tut')});$('pPrac').addEventListener('click',()=>{audioInit();startDrill('prac')});
   $('hLog').addEventListener('click',()=>go('log'));$('lgAdd').addEventListener('click',()=>{const n=$('lgNote');if(n.value.trim()){lg('NOTE: '+n.value.trim());n.value='';$('lgText').value=lgText();$('lgAdd').textContent='Added. Add another'}});
   $('lgCopy').addEventListener('click',()=>{const ta=$('lgText');ta.value=lgText();try{ta.select();if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(()=>{$('lgCopy').textContent='Copied. Paste it to Claude'},()=>{$('lgCopy').textContent='Select the text below and copy it'});else{document.execCommand('copy');$('lgCopy').textContent='Copied. Paste it to Claude'}}catch(e){$('lgCopy').textContent='Select the text below and copy it'}});
