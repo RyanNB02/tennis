@@ -908,7 +908,7 @@ function resolveReview(){
 function showPanel(title,sub,mode){$('endTitle').textContent=title;$('endScore').textContent=sub;if(title!=='Red Dirt'||(MST&&MST.x&&MST.x.pt.length))lgMatch(title==='Red Dirt'?'MATCH LEFT EARLY':'MATCH END');try{const np=nextPane;nextPane='';go(np||(title==='Red Dirt'?'home':'after'),true)}catch(e){}say('','');{const sb=$('stats');if(sb)sb.innerHTML=mode==='tour'?'':statsHtml()}
   document.querySelector('#end .card').className='card'+(mode==='tour'?' tour':'');$('tres').className='ghost'+(tour&&!tour.done?' on':'');if(mode!=='tour')renderTourMenu();$('end').className='on';$('end').scrollTop=0}
 // ---------- session log: every match, career move, error and flagged moment, kept as text to paste back for fixing ----------
-const BUILD='28 Dec, build 30',LG={a:[],fn:0,fs:0,slow:0,worst:0,last:''};try{const s=localStorage.getItem('gct.log');if(s)LG.a=JSON.parse(s)||[]}catch(e){}
+const BUILD='28 Dec, build 31',LG={a:[],fn:0,fs:0,slow:0,worst:0,last:''};try{const s=localStorage.getItem('gct.log');if(s)LG.a=JSON.parse(s)||[]}catch(e){}
 function lg(t){try{const d=new Date(),z=n=>('0'+n).slice(-2);LG.a.push(z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())+' '+t);let n=0;for(const x of LG.a)n+=x.length;while(n>300000&&LG.a.length>1)n-=LG.a.shift().length;try{localStorage.setItem('gct.log',JSON.stringify(LG.a))}catch(e){}}catch(e){}}
 // the career bar belongs to the bottom edge of the screen itself, and shows only while the career menu is open
 function barShow(){try{let cb=document.getElementById('cbar');
@@ -1493,6 +1493,8 @@ try{document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click'
   // on the public site the game can be installed to the home screen and played with no connection
   try{if(/github\.io$/.test(location.hostname)){const H=document.head,ad=(t,a)=>{const x=document.createElement(t);for(const k in a)x.setAttribute(k,a[k]);H.appendChild(x)};ad('link',{rel:'manifest',href:'manifest.json'});ad('meta',{name:'theme-color',content:'#07080c'});ad('link',{rel:'apple-touch-icon',href:'icons/apple-180.png'});ad('meta',{name:'apple-mobile-web-app-capable',content:'yes'});
     if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+    {let nv='',ck=-1e9;const cur=(/build (\d+)/.exec(BUILD)||[])[1],use=()=>{if(!nv||state!=='menu'||drill||document.hidden||['home','career','rank','profile','me'].indexOf(curPane)<0)return;try{if(sessionStorage.getItem('gct.up')===nv)return;sessionStorage.setItem('gct.up',nv)}catch(e){return}location.reload()},look=()=>{if(Date.now()-ck<60000){use();return}ck=Date.now();fetch('version.txt?'+ck,{cache:'no-store'}).then(x=>x.ok?x.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>+cur){nv=t;use()}}).catch(()=>{})};
+      look();document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});setInterval(()=>{if(nv)use()},2500);setInterval(()=>{if(!document.hidden)look()},600000)}
     let INST=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;$('hInst').style.display='block'});$('hInst').addEventListener('click',()=>{if(!INST)return;INST.prompt();INST=null;$('hInst').style.display='none'});window.addEventListener('appinstalled',()=>{$('hInst').style.display='none';lg('installed as an app')})}}catch(x){}$('hPrac').addEventListener('click',()=>go('train'));$('hSet').addEventListener('click',()=>go('how'));
   $('pQuick').addEventListener('click',()=>go('quick'));$('pCareer').addEventListener('click',()=>go('career'));$('pTut').addEventListener('click',()=>{audioInit();startDrill('tut')});$('pPrac').addEventListener('click',()=>{audioInit();startDrill('prac')});
   $('hLog').addEventListener('click',()=>go('log'));$('lgAdd').addEventListener('click',()=>{const n=$('lgNote');if(n.value.trim()){lg('NOTE: '+n.value.trim());n.value='';$('lgText').value=lgText();$('lgAdd').textContent='Added. Add another'}});
@@ -1519,7 +1521,7 @@ function launch(who,x0,y0,z0,tx,ty,T,o){
   // tour pace: rally balls about 10% quicker; your serve around 185 km/h on an ordinary swipe and past 220 flat out; his first serve near 190 at the top levels and his second near 150
   if(REAL&&ATP){if(o.srv)T*=who==='p'?clamp(.56+.4*(o.sp==null?.66:o.sp),.7,1):serveNo===2?.62:.84;else if(o.smash==null&&o.drop==null&&!o.tl&&T<1.7)T*=.91}
   // each surface has its own pace: grass quick and low, hard in between, clay slow and high
-  if(who==='o'&&o.smash==null&&o.drop==null&&!o.tl&&!o.float)T*=o.srv?1+(FP-1)*.6:FP;T*=o.srv?SF.srvp:o.drop!=null||o.tl||o.float||(who==='p'&&T>1.7)?1:o.vol?1+(SF.pace-1)*.15:SF.pace;if(DBG.on&&o.drop==null&&!o.tl&&T<1.7)T/=DBG.v.ball*(who==='p'?(o.srv?DBG.v.mysv:DBG.v.myp):(o.srv?DBG.v.opsv:DBG.v.opp));if(REAL&&who==='p'&&o.smash!=null)T=Math.max(T,Math.hypot(tx-x0,ty-y0)/[45.5,40,33][o.smash]);const g=G*(o.g||1),clear=o.clear||1.35,ax=o.ax||0;
+  if(who==='o'&&o.smash==null&&o.drop==null&&!o.tl&&!o.float)T*=o.srv?1+(FP-1)*.6:FP;T*=o.srv?SF.srvp:o.drop!=null||o.tl||o.float||(who==='p'&&T>1.7)?1:o.vol?1+(SF.pace-1)*.15:SF.pace;if(DBG.on&&o.drop==null&&!o.tl&&T<1.7)T/=DBG.v.ball*(who==='p'?(o.srv?DBG.v.mysv:DBG.v.myp):(o.srv?DBG.v.opsv:DBG.v.opp));if(REAL&&o.srv&&who==='o')T=Math.max(T,Math.hypot(tx-x0,ty-y0)/rnd(46.5,49.3));if(REAL&&who==='p'&&o.smash!=null)T=Math.max(T,Math.hypot(tx-x0,ty-y0)/[45.5,40,33][o.smash]);const g=G*(o.g||1),clear=o.clear||1.35,ax=o.ax||0;
   let vx,vy,vz;
   for(let i=0;i<60;i++){vx=(tx-x0)/T-.5*ax*T;vy=(ty-y0)/T;vz=(.5*g*T*T-z0)/T;
     const tn=-y0/vy,zn=z0+vz*tn-.5*g*tn*tn;if(zn>=clear)break;T+=.04}
@@ -1770,10 +1772,11 @@ function tryHits(){
       if(vol&&!shank&&!wow&&!o.flat&&o.drop==null&&o.lob==null&&o.smash==null){
         if(q===2){tx=clamp(cpu.x*.45+tx*.35,-3.2,3.2);ty=clamp(ty,6.5,8.8);T=Math.max(T,.78);o.g=1.15;o.put=0}
         else{const lim=Math.abs(tx-cpu.x)>4?3.45:3.85;tx=clamp(tx,-lim,lim);ty=Math.min(ty,10.6)}}   // with the court open there is no need to go near a line
+      if(q===1&&!vol&&!ret&&!shank&&!wow&&a.kind==='drive'&&o.drop==null&&o.lob==null&&o.smash==null&&pr<.4&&runK<.6&&strK<.4&&(Math.abs(tx-cpu.x)>4||y0>-11.4)){const lim=3.65;tx=clamp(tx,-lim,lim);ty=Math.min(ty,11.2);o.flat=false}
       if(o.smash!=null&&q<2){tx=clamp(tx,-3.75,3.75);ty=Math.min(ty,10.8)}
       // how high it may go: a little over where he met it, and just enough to clear the net
       if((vol||y0>-7.2)&&!ret&&!shank&&!twn&&!o.flat&&o.lob==null&&o.smash==null){const cap=Math.max(z0,.95)+(o.drop!=null?.6:.4),g=G*(o.g||1);o.clear=Math.min(o.clear||1.35,1.06);for(let i=0;i<50;i++){const v=(.5*g*T*T-z0)/T;if(v<=0||z0+v*v/(2*g)<=cap)break;T*=.95}}
-      let prf=0;if(!wow&&!shank&&a.kind==='drive'&&!ret&&o.drop==null&&o.lob==null&&!o.flat&&/hand|spin|drive|Inside|olley/.test(name)){const run=Math.max(runK*.6,strK),L10=D.level==='Level 10'?.2:lv&&+String(lv).slice(1)<8?.3:.8;
+      let prf=0;if(!wow&&!shank&&a.kind==='drive'&&!ret&&o.drop==null&&o.lob==null&&!o.flat&&/hand|spin|drive|Inside|olley/.test(name)){const run=Math.max(runK*.6,strK),L10=D.level==='Level 10'?[.2,.2,.24,.5,.65][Math.min(4,me.pfs||0)]:lv&&+String(lv).slice(1)<8?.3:.8;
         if(q===0){prf=(1-.45*run)*(.6+.4*clamp(Math.abs(tx-cpu.x)/3.5,0,1))*L10;if(!vol){T*=1-.13*(1-run);if(Math.abs(tx)>.8)tx+=Math.sign(tx)*.6*(1-run);tx=clamp(tx,-3.85,3.85)}o.put=Math.max(o.put||0,1.15*prf)}
         else if(q===1&&vol)prf=.4*L10;
         else if(q===1&&!vol&&run>.3){ty=Math.max(ty,9.6+.5*run);T+=.16*run;prf=.22*L10}}
