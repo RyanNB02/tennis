@@ -908,7 +908,7 @@ function resolveReview(){
 function showPanel(title,sub,mode){$('endTitle').textContent=title;$('endScore').textContent=sub;if(title!=='Red Dirt'||(MST&&MST.x&&MST.x.pt.length))lgMatch(title==='Red Dirt'?'MATCH LEFT EARLY':'MATCH END');try{const np=nextPane;nextPane='';go(np||(title==='Red Dirt'?'home':'after'),true)}catch(e){}say('','');{const sb=$('stats');if(sb)sb.innerHTML=mode==='tour'?'':statsHtml()}
   document.querySelector('#end .card').className='card'+(mode==='tour'?' tour':'');$('tres').className='ghost'+(tour&&!tour.done?' on':'');if(mode!=='tour')renderTourMenu();$('end').className='on';$('end').scrollTop=0}
 // ---------- session log: every match, career move, error and flagged moment, kept as text to paste back for fixing ----------
-const BUILD='28 Dec, build 32',LG={a:[],fn:0,fs:0,slow:0,worst:0,last:''};try{const s=localStorage.getItem('gct.log');if(s)LG.a=JSON.parse(s)||[]}catch(e){}
+const BUILD='29 Dec, build 33',LG={a:[],fn:0,fs:0,slow:0,worst:0,last:''};try{const s=localStorage.getItem('gct.log');if(s)LG.a=JSON.parse(s)||[]}catch(e){}
 function lg(t){try{const d=new Date(),z=n=>('0'+n).slice(-2);LG.a.push(z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())+' '+t);let n=0;for(const x of LG.a)n+=x.length;while(n>300000&&LG.a.length>1)n-=LG.a.shift().length;try{localStorage.setItem('gct.log',JSON.stringify(LG.a))}catch(e){}}catch(e){}}
 // the career bar belongs to the bottom edge of the screen itself, and shows only while the career menu is open
 function barShow(){try{let cb=document.getElementById('cbar');
@@ -1773,7 +1773,7 @@ function tryHits(){
       if(vol&&!shank&&!wow&&!o.flat&&o.drop==null&&o.lob==null&&o.smash==null){
         if(q===2){tx=clamp(cpu.x*.45+tx*.35,-3.2,3.2);ty=clamp(ty,6.5,8.8);T=Math.max(T,.78);o.g=1.15;o.put=0}
         else{const lim=Math.abs(tx-cpu.x)>4?3.45:3.85;tx=clamp(tx,-lim,lim);ty=Math.min(ty,10.6)}}   // with the court open there is no need to go near a line
-      if(q===1&&!vol&&!ret&&!shank&&!wow&&a.kind==='drive'&&o.drop==null&&o.lob==null&&o.smash==null&&pr<.4&&runK<.6&&strK<.4&&(Math.abs(tx-cpu.x)>4||y0>-11.4)){const lim=3.65;tx=clamp(tx,-lim,lim);ty=Math.min(ty,11.2);o.flat=false}
+      if(q===1&&!vol&&!ret&&!shank&&!wow&&a.kind==='drive'&&o.drop==null&&o.lob==null&&o.smash==null&&(D.level==='Level 10'?pr<.4&&runK<.6&&strK<.4&&(Math.abs(tx-cpu.x)>4||y0>-11.8):pr<.55&&runK<.7&&strK<.5&&(Math.abs(tx-cpu.x)>2.8||y0>-12.7))){const lim=3.65;tx=clamp(tx,-lim,lim);ty=Math.min(ty,11.2);o.flat=false}
       if(o.smash!=null&&q<2){tx=clamp(tx,-3.75,3.75);ty=Math.min(ty,10.8)}
       // how high it may go: a little over where he met it, and just enough to clear the net
       if((vol||y0>-7.2)&&!ret&&!shank&&!twn&&!o.flat&&o.lob==null&&o.smash==null){const cap=Math.max(z0,.95)+(o.drop!=null?.6:.4),g=G*(o.g||1);o.clear=Math.min(o.clear||1.35,1.06);for(let i=0;i<50;i++){const v=(.5*g*T*T-z0)/T;if(v<=0||z0+v*v/(2*g)<=cap)break;T*=.95}}
@@ -1823,9 +1823,9 @@ function tryHits(){
       if(D.touch&&ball.isDrop&&cpu.y<7&&me.y>-8&&Math.random()<.55){tx=rnd(-3.2,3.2);ty=-rnd(9.6,11);T=1.6;planned=true}
       if(D.svRush>.6&&ball.srv&&serveNo===2&&server===0&&pr<.7&&Math.random()<.45)cpu.rushNext=true;
       if(!planned&&Math.random()<D.wrong)tx=-tx*.6;
-      const alt=lastW===0&&streak>=3&&D.attack>.3&&!me.net&&!ball.srv&&cpu.y>=7&&pr<.6;if(alt&&cpu.altK!==streak){if(streak===3)note('New plan','#ff9a3c');cpu.altK=streak}
+      const alt=lastW===0&&streak>=3&&D.attack>.3&&!me.net&&!ball.srv&&cpu.y>=7&&pr<.6;
       if(alt&&!planned&&!sitter&&!step){const bhS=-1;if(Math.random()<.6)tx=(streak%2?bhS:-Math.sign(cpu.x||1))*rnd(2.6,3.6);ty=-rnd(9.8,11);T=Math.min(T,D.T[1])}
-      let fin=0;if(!me.net&&!ball.srv&&!ball.isDrop&&cpu.y>=7&&pr<.55&&D.level!=='Level 10'){const mx=Math.abs(me.x),op=(ball.pq===2?.5:0)+clamp((mx-1.6)/2.4,0,1)*.5+clamp((9-(ball.pty||10))/2,0,1)*.35+(alt?.2:0)+(ball.pq===1?.42:.24)*clamp(1-pr*1.6,0,1);if(Math.random()<op*FK()){fin=1;planned=true;pex='';cpu.plan=null;tx=(mx>.9?-Math.sign(me.x):side)*rnd(3.45,3.93);ty=-rnd(8.6,10.6);T=D.T[0]-.16}}
+      let fin=0;if(!me.net&&!ball.srv&&!ball.isDrop&&cpu.y>=7&&pr<.55&&D.level!=='Level 10'){const mx=Math.abs(me.x),far=Math.hypot(cpu.vx||0,cpu.vy||0)>3||Math.abs(cpu.x)>3.4,op=far?0:(ball.pq===2?.5:0)+clamp((mx-2.3)/1.8,0,1)*.5+clamp((8.4-(ball.pty||10))/2,0,1)*.45+(cpu.y<12.2?.18:0)+(alt?.1:0);if(Math.random()<op*FK()){fin=1;planned=true;pex='';cpu.plan=null;tx=(mx>.9?-Math.sign(me.x):side)*rnd(3.45,3.93);ty=-rnd(8.6,10.6);T=D.T[0]-.16+clamp((cpu.y-12.2)/2,0,1)*.08}}
       const o={g:rnd(D.gr[0],D.gr[1]),fin:fin},slice=ball.spin==='slice';let ck=ball.z>2.2&&cpu.y<7?'smash':cpu.y<7?'volley':'';
       // the lefty: his forehand goes heavy, high and wide into your backhand, over and over
       if(D.heavy&&!(sitter||step)&&!me.net&&!ball.srv&&cpu.y>=7&&pr<.62&&Math.random()<(dx>0?D.heavy:.4)){tx=-rnd(2.8,3.85);ty=-rnd(7.4,9.6);T=(D.T[0]+D.T[1])/2+.1;o.g=1.65;o.kv=.93;o.kx=-1.7;pex='';planned=true}
@@ -1851,9 +1851,10 @@ function tryHits(){
       if(ball.n>12&&!planned&&!o.pass&&!o.tl&&!o.float&&cpu.y>=7&&ck!=='drop'&&ck!=='lob'&&Math.random()<Math.min(.3,(ball.n-12)*.02)){ty=-rnd(5.6,7.8);T+=.1}
       cpu.ctl=planned&&pr<.55&&cpu.y>=7;
       const cst=clamp((Math.abs(dx)-cb*.6)/(cb*.4+csl+.01),0,1),crun=clamp((Math.hypot(cpu.vx||0,cpu.vy||0)-2.5)/3,0,1);if(!o.smash)T+=.2*cst+.07*crun;
+      const str=D.level!=='Level 10'&&!o.smash&&cpu.y>=7&&!me.net&&!ball.srv&&ck!=='drop'&&ck!=='lob'&&!o.float&&(cst>.55||crun>.7||Math.abs(cpu.x)>4.1);if(str){tx=clamp(tx*.6,-2.4,2.4);ty=-rnd(7.6,10);T=Math.max(T,1.12);o.g=1;o.clear=1.35;o.fin=0;planned=false;cpu.plan=null}
       // signature shot: the one thing this opponent is really dangerous with, when he has time to set up for it
       const sg=PZ.sig;let sigN='';
-      if(sg&&pr<.45&&!o.smash&&cpu.y>=7&&ck!=='lob'){
+      if(sg&&!str&&pr<.45&&!o.smash&&cpu.y>=7&&ck!=='lob'){
         if(sg==='fh'&&dx*LHM()<0&&Math.random()<SGP(.22,.4)&&pr<.35){tx=side*rnd(SGP(3,3.6),SGP(3.55,3.95));ty=-rnd(9.2,10.6);T=Math.min(T,D.T[0])-SGP(.03,.1);o.g=1.5;o.clear=1.12;o.big=1;sigN='big forehand'}
         else if(sg==='bh'&&dx*LHM()>0&&Math.random()<SGP(.22,.4)&&pr<.35){tx=cx0*rnd(SGP(3,3.5),SGP(3.5,3.9));ty=-rnd(9.5,10.8);T=Math.min(T,D.T[0])-.06;sigN='backhand down the line'}
         else if(sg==='angle'&&Math.random()<SGP(.18,.3)){tx=-cx0*rnd(3.7,3.98);ty=-rnd(4.5,6.2);T=1.05;o.g=1.6;sigN='short angle'}
@@ -1873,7 +1874,7 @@ function tryHits(){
       if(ball.srv&&server===0&&serveNo===1&&!planned){const sK=clamp(((ball.sp0||0)-26)/16,0,1);T+=.05+.16*sK;ty+=1.3*sK;tx*=1-.3*sK}
       if(fin&&o.fin&&!o.float&&!o.tl&&!o.smash){const fk=clamp(FK(),0,1);o.clear=1.35-.28*fk;o.g=1.05+.5*fk;T=Math.min(T,D.T[0]-.12)}else if(o.pass&&ball.pq===2&&D.level!=='Level 10'){o.clear=1.12;o.g=1.5}
       const risk=(planned||o.pass||Math.abs(tx)>3.6)&&!o.smash?1:0,wnd=cpu.wind||0;if(wnd>.2&&!o.smash)T+=.1*wnd;
-      const E=(D.level==='Level 10'?1:lv&&+String(lv).slice(1)<8?.42:.5)*DBG.v.oerr*(o.smash?.35:D.vol&&cpu.y<7?.5:1)*((me.net&&cpu.y>=7?.85:1)*(D.err+pr*D.prE*SF.prK+D.ue*(.55+.9*risk)+D.prU*pr*pr)+wnd*.05+Math.max(0,Math.min(ball.n,60)-12)*.004+(ball.srv&&server===0?ball.sq*.12*(1.3-.6*D.sv):0)+D.ek*(pzE+cpu.tired*.1+SF.grind*Math.min(ball.n,14)+(slice&&!step?.04:0)+(ball.ang||0)*.05+cst*.05+crun*.02+nerve*.03))*(1-.6*(ball.rd||0)*(1-pr))*(D.level==='Level 10'?1.35:1),e=Math.random();
+      const E=(D.level==='Level 10'?1:lv&&+String(lv).slice(1)<8?.42:.5)*DBG.v.oerr*(o.smash?.35:D.vol&&cpu.y<7?.5:1)*((me.net&&cpu.y>=7?.85:1)*(D.err+pr*D.prE*SF.prK+D.ue*(.55+.9*risk)+D.prU*pr*pr)+wnd*.05+Math.max(0,Math.min(ball.n,60)-12)*.004+(ball.srv&&server===0?ball.sq*.12*(1.3-.6*D.sv):0)+D.ek*(pzE+cpu.tired*.1+SF.grind*Math.min(ball.n,14)+(slice&&!step?.04:0)+(ball.ang||0)*.05+cst*.05+crun*.02+nerve*.03))*(1-.6*(ball.rd||0)*(1-pr))*(D.level==='Level 10'?1.35:1)*(str?.5:!planned&&!o.fin&&D.level!=='Level 10'?.75:1),e=Math.random();
       if(e<E*.4)tx=side*rnd(4.5,5.2);else if(e<E*.8)ty=-rnd(12.4,13.6);else if(e<E)flat=true;
       o.flat=flat;
       const cDrop=ball.isDrop&&Math.hypot(cpu.vx||0,cpu.vy||0)>2.5;
