@@ -811,7 +811,7 @@ function doServe(g,q){
   if(!mine&&Math.random()<D.svRush*(D.vol?Math.max(.8,SF.netK||1):SF.netK||1))cpu.rush=true;
   if(mine)buzz(q===0?30:12);
   if(mine)note(q===0?'Perfect':q===1?'OK':srvTm>0?'Early':'Late',q===0?'#dff235':'#ffffff',drill?kind+' serve, '+ball.kmh+' km/h':'');
-  s.follow=true;s.swing=FT;s.swT=FT;s.style='serve';s.svk=kind;if(!preUsed('s'))sHit('serve',p,mine?q:1,!mine);
+  ball.svq=q;s.follow=true;s.swing=FT;s.swT=FT;s.style='serve';s.svk=kind;if(!preUsed('s'))sHit('serve',p,mine?q:1,!mine);
 }
 function fault(){
   if(state!=='rally'&&state!=='serve')return;
@@ -914,7 +914,7 @@ function resolveReview(){
 function showPanel(title,sub,mode){$('endTitle').textContent=title;$('endScore').textContent=sub;if(title!=='Red Dirt'||(MST&&MST.x&&MST.x.pt.length))lgMatch(title==='Red Dirt'?'MATCH LEFT EARLY':'MATCH END');try{const np=nextPane;nextPane='';go(np||(title==='Red Dirt'?'home':'after'),true)}catch(e){}say('','');{const sb=$('stats');if(sb)sb.innerHTML=mode==='tour'?'':statsHtml()}
   document.querySelector('#end .card').className='card'+(mode==='tour'?' tour':'');$('tres').className='ghost'+(tour&&!tour.done?' on':'');if(mode!=='tour')renderTourMenu();$('end').className='on';$('end').scrollTop=0}
 // ---------- session log: every match, career move, error and flagged moment, kept as text to paste back for fixing ----------
-const BUILD='29 Dec, build 36',LG={a:[],fn:0,fs:0,slow:0,worst:0,last:''};try{const s=localStorage.getItem('gct.log');if(s)LG.a=JSON.parse(s)||[]}catch(e){}
+const BUILD='29 Dec, build 37',LG={a:[],fn:0,fs:0,slow:0,worst:0,last:''};try{const s=localStorage.getItem('gct.log');if(s)LG.a=JSON.parse(s)||[]}catch(e){}
 function lg(t){try{const d=new Date(),z=n=>('0'+n).slice(-2);LG.a.push(z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())+' '+t);let n=0;for(const x of LG.a)n+=x.length;while(n>300000&&LG.a.length>1)n-=LG.a.shift().length;try{localStorage.setItem('gct.log',JSON.stringify(LG.a))}catch(e){}}catch(e){}}
 // the career bar belongs to the bottom edge of the screen itself, and shows only while the career menu is open
 function barShow(){try{let cb=document.getElementById('cbar');
@@ -1555,12 +1555,13 @@ function launch(who,x0,y0,z0,tx,ty,T,o){
     ball.sq=o.srv?o.sq||0:0;ball.svp=o.srv&&o.sp!=null?o.sp:null;ball.hard=Math.max(ball.sq,o.lobH||0,o.topH||0,sm!=null?[1,.75,.3][sm]:(close&&cv?.6:0));
     if(o.put){const h=1-.6*HOT();cpu.wait+=.32*o.put*h;cpu.sp*=1-.3*o.put*h;ball.hard=Math.max(ball.hard,.7*o.put*h)}
     ball.rd=o.rd||0;ball.ang=o.ang||0;if(ball.rd){cpu.wait*=1-.6*ball.rd;cpu.sp*=1+.1*ball.rd;cpu.gy=Math.max(Math.min(cpu.gy,8),cpu.gy-1.3*ball.rd)}   // he has seen this one coming
-    if(o.dv){cpu.dvK=DVK();cpu.dvN=Math.min(6,(cpu.dvN||0)+1);cpu.dvS=(cpu.dvS||0)*.5+Math.sign(tx)*.5;if(cpu.dvK>0&&!o.flat){cpu.wait*=1-.9*cpu.dvK;cpu.sp*=1+.1*cpu.dvK}}else if(o.vol&&o.drop==null&&o.smash==null)cpu.dvN=Math.max(0,(cpu.dvN||0)-.5);
+    if(o.dv){cpu.dvK=DVK();cpu.dvN=Math.min(6,(cpu.dvN||0)+1);cpu.dvS=(cpu.dvS||0)*.5+Math.sign(tx)*.5;if(cpu.dvK>0&&!o.flat){cpu.wait*=1-.9*cpu.dvK;cpu.sp*=1+.12*cpu.dvK}}else if(o.vol&&o.drop==null&&o.smash==null)cpu.dvN=Math.max(0,(cpu.dvN||0)-.25);
     const hk=o.srv?0:HOT();if(hk){cpu.wait*=1-.55*hk;cpu.sp*=1+.16*hk}
     const ex=Math.max(cpu.exp||0,o.dv?DVK():0);
     if(o.drop!=null&&!o.flat){cpu.wait=Math.max(0,cpu.wait+([o.dv?DVW:.34,.08,0][o.drop]+(o.dropNet||0)*(o.dv?0:.1))*(1-ex)-(cpu.tell?.12:0));cpu.sp*=1-[.14,.05,0][o.drop]*(1-ex);ball.hard=[.8,.5,.2][o.drop]*(1-.5*ex)}
     if(o.drop!=null&&(PERS[D.short]||{}).hate==='drop'){cpu.wait+=.16;cpu.sp*=.9}
-    cpu.tell=false;if(o.dropNet>.5&&ex>.3&&!o.flat)cpu.sp*=1+.3*ex;cpu.exp=o.drop!=null?Math.min(1,ex+(o.dropNet>.5?.5:.34)):Math.max(0,ex-.05)}
+    if(o.dv)cpu.sp=Math.min(cpu.sp,11.8);
+    cpu.tell=false;if(o.dropNet>.5&&ex>.3&&!o.flat)cpu.sp=o.dv?Math.min(cpu.sp*(1+.3*ex),12.4):cpu.sp*(1+.3*ex);cpu.exp=o.drop!=null?Math.min(1,ex+(o.dropNet>.5?.5:.34)):Math.max(0,ex-.05)}
   else{
     const ek=o.srv?.32:.2;   // seconds after the bounce that he meets the ball
     let bx=clamp(tx+(vx+ax*T+ax*.18+(o.kx||0))*ball.kh*ek,-7,7),by=clamp(ty+vy*ball.kh*ek,o.srv?-16.5:-14.9,-1.5),vol=false,sm=false;const close=Math.abs(y0)<7.5&&!o.srv;
@@ -1783,6 +1784,7 @@ function tryHits(){
         else{const lim=Math.abs(tx-cpu.x)>4?3.45:3.85;tx=clamp(tx,-lim,lim);ty=Math.min(ty,10.6)}}   // with the court open there is no need to go near a line
       if(q===1&&!vol&&!ret&&!shank&&!wow&&a.kind==='drive'&&o.drop==null&&o.lob==null&&o.smash==null&&(D.level==='Level 10'?pr<.4&&runK<.6&&strK<.4&&(Math.abs(tx-cpu.x)>4||y0>-11.8):pr<.55&&runK<.7&&strK<.5&&(Math.abs(tx-cpu.x)>2.8||y0>-12.7))){const lim=3.65;tx=clamp(tx,-lim,lim);ty=Math.min(ty,11.2);o.flat=false}
       if(ret&&q===1&&!shank&&!wow&&a.kind==='drive'&&strK<.55&&D.level!=='Level 10'){tx=clamp(tx,-3.65,3.65);ty=Math.min(ty,11.1);o.flat=false}
+      if(q===1&&!vol&&!shank&&!wow&&(a.kind==='drive'||a.kind==='angle')&&o.drop==null&&o.lob==null&&o.smash==null&&(strK>=.4||runK>=.7||pr>=.55)&&Math.random()<(D.level==='Level 10'?.35:.8)){o.flat=false;tx=clamp(tx*.85,-3.3,3.3);ty=clamp(ty,7,9.4);T=Math.max(T,1.32);o.put=0;o.weak=1}
       if(o.smash!=null&&q<2){tx=clamp(tx,-3.75,3.75);ty=Math.min(ty,10.8)}
       if(vol&&q===1&&strK>.3&&!wow&&o.smash==null&&D.level!=='Level 10'){const k=(strK-.3)/.7;o.put=(o.put||0)*(1-.75*k);tx=tx*(1-.35*k)+clamp(cpu.x,-2,2)*.35*k}
       // how high it may go: a little over where he met it, and just enough to clear the net
@@ -1790,7 +1792,7 @@ function tryHits(){
       let prf=0;if(!wow&&!shank&&a.kind==='drive'&&!ret&&o.drop==null&&o.lob==null&&!o.flat&&/hand|spin|drive|Inside|olley/.test(name)){const run=Math.max(runK*.6,strK),L10=D.level==='Level 10'?[.2,.2,.24,.5,.65][Math.min(4,me.pfs||0)]:lv&&+String(lv).slice(1)<8?.3:.45;
         if(q===0){prf=(1-.45*run)*(.6+.4*clamp(Math.abs(tx-cpu.x)/3.5,0,1))*L10;if(!vol){T*=1-.13*(1-run);if(Math.abs(tx)>.8)tx+=Math.sign(tx)*.6*(1-run);tx=clamp(tx,-3.85,3.85)}o.put=Math.max(o.put||0,1.15*prf)}
         else if(q===1&&vol)prf=.4*L10;
-        else if(q===1&&!vol&&run>.3){ty=Math.max(ty,9.6+.5*run);T+=.16*run;prf=.22*L10}}
+        else if(q===1&&!vol&&run>.3&&!o.weak){ty=Math.max(ty,9.6+.5*run);T+=.16*run;prf=.22*L10}}
       launch('p',x0,y0,z0,tx,ty,T,o);if(wasDrop&&q<2&&!prf)prf=.35*(D.level==='Level 10'?.3:1);ball.prf=prf*(1-.55*HOT());ball.pq=q;ball.pty=ty;if(prf)ball.hard=Math.max(ball.hard,.6*prf);ball.ppw=a.p;ball.wow=wow;if(drill)drill.nm=name;if(wasDrop&&!dive)me.style='lunge';
       if(dive){me.slide=.5;me.svx=Math.sign(dx)*3.2;me.svy=0;me.hold=(me.hold||0)+.9}
       let dxx=dx;{const ex=Math.abs(dx)-1.02;if(ex>0&&!dive){me.x+=Math.sign(dx)*Math.min(ex,.55);dxx=ball.x-me.x}}
@@ -1850,7 +1852,7 @@ function tryHits(){
       else if(me.net&&me.y>-8&&Math.random()<Math.min(.2*Math.max(1,DBG.v.olob),D.lob*.4*DBG.v.olob*(PZ.pat==='lob'?1.5:1)*(1+.3*aq))+(D.touch?.22:0)){tx=rnd(-3,3);ty=Math.random()<.1?-rnd(6,8):-rnd(9.2,11.2);T=1.8;o.g=1.5;o.kv=.7;o.kh=.8;o.tl=1;ck='lob'}
       else if(!planned&&!(cpu.ctl&&me.y>-11.5)&&Math.random()<D.drop*DBG.v.odrop*(PZ.pat==='drop'?2.2:1)*(alt?.3:1)){tx=side*(D.touch?rnd(2,3.6):rnd(.5,3));ty=-rnd(2.2,3.8);T=D.touch?1.04:1.15;o.g=.9;o.kv=.55;o.kh=.6;o.ax=(ball.x<cpu.x?1:-1)*1.4;ck='drop'}
       else if(!planned&&!cpu.ctl&&pr>.3&&cpu.y>=7&&f3slr()<D.slice){T+=.15;o.g=.75;o.kv=.5;o.kh=.88;o.ax=(ball.x<cpu.x?1:-1)*2.4;ck='slice'}
-      else if(me.net&&cpu.y>=7){tx=side*rnd(SGP(2.7,3.45)-.6*aq,SGP(3.8,3.97)-.45*aq);ty=-rnd(8.5,10.8);T-=SGP(.3,.42)-.3*aq;if(D.gpass)T-=.14*D.gpass;if(D.pas&&pr<.6){const k=(D.pas+.9*HOT())*(1-aq*.6);T-=.15*k;tx=Math.sign(tx)*Math.min(3.88,Math.abs(tx)+.6*k)}o.g=1.3;o.pass=1;if(ball.pq===2&&pr<.7&&D.attack>.3){tx=side*rnd(3.5,3.95);T-=.07}}   // the pass: a deep, firm approach takes the angle and pace off it
+      else if(me.net&&cpu.y>=7){tx=side*rnd(SGP(2.7,3.45)-.6*aq,SGP(3.8,3.97)-.45*aq);ty=-rnd(8.5,10.8);T-=SGP(.3,.42)-.3*aq;if(D.gpass)T-=.14*D.gpass;if((D.pas||NPS())&&pr<.6){const k=((D.pas||0)+NPS()+.9*HOT())*(1-aq*.6);T-=.15*k;tx=Math.sign(tx)*Math.min(3.88,Math.abs(tx)+.6*k)}o.g=1.3;o.pass=1;if(ball.pq===2&&pr<.7&&D.attack>.3){tx=side*rnd(3.5,3.95);T-=.07}}   // the pass: a deep, firm approach takes the angle and pace off it
       else if(cpu.y>=7&&(pr<.3&&Math.random()<D.attack||cpu.ctl&&pr<.55&&!planned&&D.attack>.2)){tx=side*rnd(3.2,3.95);ty=-rnd(9,10.9);T=D.T[0]-.12;planned=true}
       if(ball.srv&&serveNo===2&&server===0&&cpu.y>=7&&pr<.6&&Math.random()<D.attack*.5){tx=side*rnd(3,3.8);ty=-rnd(9.6,10.8);T=D.T[0]-.04;planned=true}
       if(ball.srv&&serveNo===1&&server===0&&ball.svp!=null&&ball.svp<.45&&cpu.y>=7&&Math.random()<D.attack*.9*(1-ball.svp/.45)+.25*(1-ball.svp/.45)){tx=side*rnd(3,3.8);ty=-rnd(9.6,10.8);T=D.T[0]-.06;planned=true}
@@ -1873,6 +1875,7 @@ function tryHits(){
         else if(sg==='lob'&&me.net&&me.y>-8&&Math.random()<.45){tx=rnd(-3,3);ty=-rnd(10.2,11.3);T=1.7;o.g=1.7;o.kv=.88;o.kh=.92;o.tl=1;ck='lob';sigN='topspin lob'}
         else if(sg==='return'&&ball.srv&&serveNo===2&&Math.random()<.6){tx=side*rnd(3.2,3.9);ty=-rnd(9.5,10.8);T=D.T[0]-.1;sigN='big return'}}
       if(cpu.y>=7&&(!me.net||D.level!=='Level 10')&&!o.smash&&(ball.prf||0)>0&&Math.random()<(ball.prf||0)*(me.net?.85-.35*Math.min(1,D.pas||0):1.35)){tx*=.5;ty=-rnd(6.4,8.6);T=Math.max(T,rnd(1.12,1.3));o.g=1;o.kv=.72;o.big=0;o.pass=0;o.fin=0;o.tl=0;sigN='';planned=false;cpu.plan=null;cpu.ctl=false;if(ck==='drop')ck=''}
+      if(ball.srv&&server===0&&ball.svq===0&&!o.smash){const L=D.level==='Level 10';tx=clamp(tx,L?-3.2:-2.6,L?3.2:2.6);ty=clamp(ty,L?-10:-9.2,-4.5);T=Math.max(T,L?1.05:1.2);o.big=0;o.fin=0;sigN='';planned=false;cpu.ctl=false;cpu.rushNext=false}
       if(sigN&&!/drop|passing/.test(sigN))note({'big forehand':'Big FH','backhand down the line':'BH line','short angle':'Angle','disguised drop shot':'Drop','passing shot':'Pass','topspin lob':'Lob','big return':'Big return'}[sigN]||'Big shot','#ff9a80');
       const pzE=((PZ.weak==='bh')===(dx*LHM()>0)&&PZ.weak?.045:0)+(PZ.hate==='slice'&&slice?.06:0)+(PZ.hate==='high'&&ball.z>1.45?.06:0)+(PZ.hate==='pace'&&Math.hypot(ball.vx,ball.vy)>15?.05:0)+(PZ.hate==='net'&&me.net?.07:0)+aq*.05;
       if(PZ.weak&&(PZ.weak==='bh')===(dx*LHM()>0)&&!o.smash)T+=.07;
@@ -1883,6 +1886,7 @@ function tryHits(){
       // returning a first serve: the faster it came, the later, shorter and more central the return, unless he read it
       if(ball.srv&&server===0&&serveNo===1&&!planned){const sK=clamp(((ball.sp0||0)-26)/16,0,1);T+=.05+.16*sK;ty+=1.3*sK;tx*=1-.3*sK}
       if(fin&&o.fin&&!o.float&&!o.tl&&!o.smash){const fk=clamp(FK(),0,1);o.clear=1.35-.28*fk;o.g=1.05+.5*fk;T=Math.min(T,D.T[0]-.12)}else if(o.pass&&ball.pq===2&&D.level!=='Level 10'){o.clear=1.12;o.g=1.5}
+      if(ball.isDrop&&me.net&&me.y>-8&&cpu.y<8&&(cpu.dvK||0)>.2&&D.level!=='Level 10'&&pr<.95&&Math.random()<.35+.45*cpu.dvK){const u=Math.random()<.65;o.smash=null;delete o.smash;if(u){tx=-(Math.sign(me.x)||side)*rnd(3.2,3.85);ty=-rnd(6,9);T=.74;o.g=1.2;o.pass=1}else{tx=rnd(-2.6,2.6);ty=-rnd(9.4,11.2);T=1.6;o.g=1.4;o.kv=.7;o.kh=.8;o.tl=1;ck='lob'}}
       const risk=(planned||o.pass||Math.abs(tx)>3.6)&&!o.smash?1:0,wnd=cpu.wind||0;if(wnd>.2&&!o.smash)T+=.1*wnd;
       const E=(D.level==='Level 10'?1:lv&&+String(lv).slice(1)<8?.42:.5)*DBG.v.oerr*(o.smash?.35:D.vol&&cpu.y<7?.5:1)*((me.net&&cpu.y>=7?.85+.75*Math.min(1,D.pas||0):1)*(D.err+pr*D.prE*SF.prK+D.ue*(.55+.9*risk)+D.prU*pr*pr)+wnd*.05+Math.max(0,Math.min(ball.n,60)-12)*.004+(ball.srv&&server===0?ball.sq*.12*(1.3-.6*D.sv):0)+D.ek*(pzE+cpu.tired*.1+SF.grind*Math.min(ball.n,14)+(slice&&!step?.04:0)+(ball.ang||0)*.05+cst*.05+crun*.02+nerve*.03))*(1-.6*(ball.rd||0)*(1-pr))*(D.level==='Level 10'?1.35:1)*(1-.4*HOT())*(str?.5:!planned&&!o.fin&&D.level!=='Level 10'?.75:1),e=Math.random();
       if(e<E*.4)tx=side*rnd(4.5,5.2);else if(e<E*.8)ty=-rnd(12.4,13.6);else if(e<E)flat=true;
@@ -1911,7 +1915,7 @@ function moveTo(a,gx,gy,sp,dt){const dx=gx-a.x,dy=gy-a.y,d=Math.hypot(dx,dy);a.m
   if(el<=acc){mvx=wx;mvy=wy}else{mvx+=ex/el*acc;mvy+=ey/el*acc}
   a.mvx=mvx;a.mvy=mvy;a.x+=mvx*dt;a.y+=mvy*dt;return Math.hypot(mvx,mvy)*dt}
 
-const HOT=()=>{const n=+((/^(?:Level |L)(\d+)/.exec(D.level||lv)||[])[1]||0);return drill||n<7||n>9?0:clamp(((me.form==null?.5:me.form)-.52)/.26,0,1)*(n===7?.7:1)*(D.style==='pest'?1.4:D.style==='hitter'?1.25:1)};const DVK=()=>D.level==='Level 10'||D.attack<=0||+String(lv).slice(1)<5?0:clamp(((cpu.dvN||0)-1)*.36,0,1);const FK=()=>{const n=+((/^(?:Level |L)(\d+)/.exec(D.level||lv)||[])[1]||0);return(n?[0,0,0,.1,.2,.4,.6,.8,1.3,1.6,1][n]:clamp((D.attack-.3)*1.6,0,1))*DBG.v.oplan};const SGP=(a,b)=>D.level==='Level 10'?b:a;
+const HOT=()=>{const n=+((/^(?:Level |L)(\d+)/.exec(D.level||lv)||[])[1]||0);return drill||n<7||n>9?0:clamp(((me.form==null?.5:me.form)-.52)/.26,0,1)*(n===7?.7:1)*(D.style==='pest'?1.4:D.style==='hitter'?1.25:1)};const NPS=()=>{const n=+((/^(?:Level |L)(\d+)/.exec(D.level||lv)||[])[1]||0);return n>=7&&n<=9?.3:0};const DVK=()=>D.level==='Level 10'||D.attack<=0||+String(lv).slice(1)<5?0:clamp((cpu.dvN||0)*DVA,0,1);const DVA=.34;const FK=()=>{const n=+((/^(?:Level |L)(\d+)/.exec(D.level||lv)||[])[1]||0);return(n?[0,0,0,.1,.2,.4,.6,.8,1.3,1.6,1][n]:clamp((D.attack-.3)*1.6,0,1))*DBG.v.oplan};const SGP=(a,b)=>D.level==='Level 10'?b:a;
 function act(g){if(drill&&drill.frz)drill.frz=null;
   if(state==='serve'&&server===0&&timer>.3){
     if(toss<0){toss=0;servePrompt()}else if(!srvPend)srvPend={g:g,tm:TC-toss-LEAD}}
@@ -1959,7 +1963,7 @@ function update(dt){
     else{
       if(drag&&drag.mode==='serve'&&drag.moved&&toss>=TC)fire();
       if(srvPend&&toss>=TC){const sp=srvPend,a=Math.abs(sp.tm);srvPend=null;
-        if(a>W3){note(sp.tm>0?'Too early':'Too late','#ff9a80');me.follow=false;me.swing=.28;me.style='serve';fault()}
+        if(a>W3){note(sp.tm>0?'Too early':'Too late','#ff9a80');me.follow=false;me.swing=.28;me.style='serve';ball.fd={vz:6.2-9.8*toss};fault()}
         else{srvTm=sp.tm;doServe(sp.g,a<=W1*.6*clamp(D.pw||1,.5,1)?0:a<=W2?1:2)}}
       else if(toss>1.45){toss=-1;servePrompt()}
     }
@@ -1979,17 +1983,17 @@ function update(dt){
     const hab=HAB.n>=6&&ball.last==='o'?clamp((HAB.r/HAB.n-.5)*2,-1,1)*clamp(D.attack,0,.9)*1.5:0;
     // measured from match footage: players are still drifting at about 2 m/s when the opponent hits, recover at a jog (they get roughly
     // 40% of the way back before the next ball), and stand about 2 m behind the baseline on clay
-    const coast=a=>{a.x=clamp(a.x+(a.mvx||0)*dt,-8,8);a.y+=(a.mvy||0)*dt;a.mvx=(a.mvx||0)*(1-1.5*dt);a.mvy=(a.mvy||0)*(1-1.5*dt);a.mvF=true};
+    const coast=a=>{a.x=clamp(a.x+(a.mvx||0)*dt,-8,8);a.y+=(a.mvy||0)*dt;const fr=a===me&&ball.last==='o'&&a.f3p&&a.f3p.dd&&a.f3p.dsN===ball.n?7:1.5;a.mvx=(a.mvx||0)*Math.max(0,1-fr*dt);a.mvy=(a.mvy||0)*Math.max(0,1-fr*dt);a.mvF=true};
     if(ball.last==='o'){if((me.wait-=dt)<=0)mrun=moveTo(me,me.gx,me.arc&&me.gy>me.y?Math.max(me.y,me.gy-.3*Math.max(0,Math.abs(me.gx-me.x)-.6)):me.gy,D.me*DBG.v.msp*(me.net&&me.gy<me.y-1?.74:me.net&&me.y>-7?.72:1)*(1-.16*(me.tired||0)),dt);else coast(me)}else if(me.hold>0){me.hold-=dt;coast(me)}else if(me.net)moveTo(me,rcx*1.2+(me.lean||0)*1.3,-4.5,3.8,dt);else moveTo(me,mcx+(me.lean||0)*1.7,-mdep,D.mrec*(me.y>-10?1.35:.85),dt);
     me.tired=Math.min(1,(me.tired||0)+mrun*.006);
     let run=0;
     if(ball.last==='p'){if(cpu.wait>0){cpu.wait-=dt;if(ball.sm&&cpu.gs!=null&&(cpu.gsT-=dt)<=0)moveTo(cpu,cpu.gs,cpu.y,D.sp*.9,dt);else coast(cpu)}else run=moveTo(cpu,cpu.gx,cpu.gy,cpu.sp*(D.level==='Level 10'?1.21:1)*(1-.25*cpu.tired)*(1-.22*(cpu.wind||0)),dt)}
-    else if((cpu.hold-=dt)<=0)run=cpu.tell&&me.pend&&!cpu.rush?moveTo(cpu,cpu.x,Math.min(cpu.y,9.2),D.sp,dt):moveTo(cpu,rcx+hab+(me.net&&!cpu.rush?(cpu.dvS||0)*DVK()*1.1:0),cpu.rush?(D.vol?3.6:4.5):SF.dep-(me.net?4.2*DVK():0)+(D.loop?1:0)-(HAB.n>=8&&HAB.d/HAB.n>.22?.9:0),cpu.rush?(D.vol?5.8:3.2):D.rec,dt);else coast(cpu);
-    cpu.tired=Math.min(1,cpu.tired+run*D.tire);if(MST&&state==='rally'){const X=MST.x,a=Math.hypot(me.x-(X.mx==null?me.x:X.mx),me.y-(X.my==null?me.y:X.my)),b=Math.hypot(cpu.x-(X.cx==null?cpu.x:X.cx),cpu.y-(X.cy==null?cpu.y:X.cy));if(a<1)X.d[0]+=a;if(b<1)X.d[1]+=b;X.mx=me.x;X.my=me.y;X.cx=cpu.x;X.cy=cpu.y}if(state==='rally'){cpu.wind=Math.min(1,(cpu.wind||0)+run*(D.windK||0));if(cpu.wind>.55&&!cpu.windN){cpu.windN=1;note('Tiring','#3ddc6a')}}
+    else if((cpu.hold-=dt)<=0||me.net&&DVK()>.3)run=cpu.tell&&me.pend&&!cpu.rush?moveTo(cpu,cpu.x,Math.min(cpu.y,9.2),D.sp,dt):moveTo(cpu,rcx+hab+(me.net&&!cpu.rush?(cpu.dvS||0)*DVK()*1.9:0),cpu.rush?(D.vol?3.6:4.5):SF.dep-(me.net?5.4*DVK():0)+(D.loop?1:0)-(HAB.n>=8&&HAB.d/HAB.n>.22?.9:0),cpu.rush?(D.vol?5.8:3.2):D.rec+(me.net?3.4*DVK():0),dt);else coast(cpu);
+    cpu.tired=Math.min(1,cpu.tired+run*D.tire);if(MST&&state==='rally'){const X=MST.x,a=Math.hypot(me.x-(X.mx==null?me.x:X.mx),me.y-(X.my==null?me.y:X.my)),b=Math.hypot(cpu.x-(X.cx==null?cpu.x:X.cx),cpu.y-(X.cy==null?cpu.y:X.cy));if(a<1)X.d[0]+=a;if(b<1)X.d[1]+=b;X.mx=me.x;X.my=me.y;X.cx=cpu.x;X.cy=cpu.y}if(state==='rally'){cpu.wind=Math.min(1,(cpu.wind||0)+run*(D.windK||0));}
   }
   if(ball.last==='p'&&Math.abs(me.x)>5.9){const o=Math.sign(me.x),e=Math.exp(-dt*22);if(me.mvx*o>0)me.mvx*=e;if(me.slide>0&&me.svx*o>0)me.svx*=e}   // once he has hit it he does not skid out of the picture
   for(const a of[me,cpu]){
-    if(a.slide>0){const m0=Math.hypot(a.mvx||0,a.mvy||0),kk=a.slide/.5*Math.min(1,(.52-a.slide)/.13),sv=Math.hypot(a.svx,a.svy)*kk,k=kk*(m0+sv>8.2?clamp((8.2-m0)/(sv||1),0,1):1);a.x=clamp(a.x+a.svx*dt*k,-8,8);a.y+=a.svy*dt*k;a.slide-=dt;if(a===me)a.y=Math.min(a.y,-1);else a.y=Math.max(a.y,1)}
+    if(a.slide>0){const m0=Math.hypot(a.mvx||0,a.mvy||0),kk=a.slide/.5*Math.min(1,(.52-a.slide)/.13),sv=Math.hypot(a.svx,a.svy)*kk,k=kk*(m0+sv>8.2?clamp((8.2-m0)/(sv||1),0,1):1);a.x=clamp(a.x+a.svx*dt*k,-8,8);a.y+=a.svy*dt*k;a.slide-=dt*(ball.last===(a===me?'p':'o')?1.6:1);if(a===me)a.y=Math.min(a.y,-1);else a.y=Math.max(a.y,1)}
     if(dt>0){a.vx=(a.x-(a.lx==null?a.x:a.lx))/dt;a.vy=(a.y-(a.ly==null?a.y:a.ly))/dt;if(Math.abs(a.vx)>40||Math.abs(a.vy)>40)a.vx=a.vy=0}a.lx=a.x;a.ly=a.y;
     if(!a.mvF)a.mvx=a.mvy=0;a.mvF=false;
     // footwork: quick short shuffle steps for small sideways moves, shorter steps going backwards, long strides at a sprint
@@ -2004,7 +2008,8 @@ function update(dt){
     for(let i=0;i<2;i++){stepBall(dt/2);tryHits()}
     ball.trail.push([ball.x,ball.y,ball.z]);
   if(ball.trail.length>7)ball.trail.shift();
-  }else{const s=server===0?me:cpu,tz=toss>=0&&state==='serve';const h=s.lhW;if(h){ball.x=h[0]+(tz&&server===1&&serveNo===1?-(cpu.sTell||0)*.42*Math.sin(Math.PI*clamp(toss/TC,0,1)*.5):0);ball.y=h[1];ball.z=tz?Math.max(h[2]+.06,1.25+6.2*toss-4.9*toss*toss):h[2]+.06}
+  }else if(ball.fd&&(state==='fault'||state==='point')){const f=ball.fd;f.vz-=9.8*dt;ball.z+=f.vz*dt;if(ball.z<.04){ball.z=.04;f.vz=Math.abs(f.vz)>.7?-f.vz*.6:0}}
+  else{ball.fd=null;const s=server===0?me:cpu,tz=toss>=0&&state==='serve';const h=s.lhW;if(h){ball.x=h[0]+(tz&&server===1&&serveNo===1?-(cpu.sTell||0)*.42*Math.sin(Math.PI*clamp(toss/TC,0,1)*.5):0);ball.y=h[1];ball.z=tz?Math.max(h[2]+.06,1.25+6.2*toss-4.9*toss*toss):h[2]+.06}
     else{ball.x=s.x;ball.y=s.y;ball.z=1.15}}
 }
 
@@ -2810,13 +2815,13 @@ function f3phase(a,near,A){const z=a.f3p=a.f3p||{t:gms,p:-2,raw:-2},dt=clamp((gm
   const ds=hit||z.fol?z.ds:f3desp(a,near,A,z);
   if(!hit&&!z.fol&&A.tb&&z.dd&&z.dsN===ball.n){z.p=-2;z.raw=-2;z.e=null;return{k:'FH',p:-2}}   // it has gone past him: he does not swing again
   if(ds&&!hit&&!z.fol&&z.miss){const B=f3ball(a,near);if(/^SQ/.test(ds)&&(near?z.p>-.45:B.td<.02)&&!(a.slide>0)&&z.dl!==ball.n&&Math.hypot(a.vx||0,a.vy||0)>1.6){z.dl=ball.n;startSlide(a,true)}
-    if(z.p>-.34&&B.td<.02){z.dd=1;z.fol={t:0,k:ds,ds:ds,T:f3fd(ds),off:Math.min(0,z.p),st:a.style,go:1,pre:1};if(near){me.wait=Math.max(me.wait||0,.5);me.mvx=(me.mvx||0)*.45;me.mvy=(me.mvy||0)*(ds[0]==='L'?.6:.45)}}}
+    if(z.p>-.34&&B.td<.02){z.dd=1;z.fol={t:0,k:ds,ds:ds,T:f3fd(ds),off:Math.min(0,z.p),st:a.style,go:1,pre:1};if(near){me.wait=Math.max(me.wait||0,.5);me.gx=me.x;me.gy=me.y;me.mvx=(me.mvx||0)*.45;me.mvy=(me.mvy||0)*.45}}}
   if(!ds&&!hit&&!z.fol&&A.tb&&!ball.deadOk&&f3ball(a,near).miss){const B=f3ball(a,near);if(B.td<.02){z.dd=1;z.p=-2;z.raw=-2;z.e=null;return{k:'FH',p:-2}}z.p=Math.min(-.98,Math.max(z.p,-2)+dt*3);z.raw=-2;z.e=null;return Object.assign(A,{p:z.p,act:1})}   // miles away, or not trying: he runs with the racket ready and never swings at the air
   if(hit&&z.fol&&z.fol.pre){z.fol.pre=0;z.fol.k=A.k;z.fol.st=a.style;z.fol.cz=A.cz;z.fol.lat=A.lat;z.raw=raw}
   if(near&&!hit&&!z.fol&&A.tb&&me.pend&&z.e!=null&&z.e<-.012&&z.p>-.06&&RLY()){z.fol={t:0,k:A.k,T:f3fd(A.k),off:Math.min(0,z.p),st:a.style,cz:A.cz,lat:A.lat,pre:1,go:1,ds:ds||undefined};if(ds)z.fol.T=f3fd(ds)}   // he never stops and waits with the racket at the ball
   if(hit&&(z.raw<0||raw<z.raw-.3)){z.fol={t:0,k:A.k,T:f3fd(A.k),off:z.p>-1.98&&z.p<.25?Math.min(.07,Math.max(z.p+(f3wh(A.k)?6.6*(z.tp||1):3.9)*dt,f3wh(A.k)?(z.p>-.3?0:-.035):-.1)):-.24,st:a.style,cz:A.cz,lat:A.lat,ds:/^SQ/.test(z.ds||'')&&z.dsN>=ball.n-1&&z.p>-1?z.ds:null};if(z.fol.ds){z.fol.T=f3fd(z.fol.ds);z.fol.k=A.k}else{const w=f3tmp(A.k,ball.v0||26,!near);z.fol.T*=Math.pow(w,-.35);z.fol.w=Math.pow(w,.65)}z.ds=null;z.n=(z.n||0)+1}
   z.raw=hit?raw:-2;if(!A.tb||hit){z.e=null;z.rl=null}
-  if(z.fol){const f=z.fol;f.t+=f.go?dt:0;f.go=1;if(A.tb&&f.t>.34&&f3eta(a,near)<.8&&f3eta(a,near)>.05||A.k==='SRV'&&A.p<0&&f.t>.3||f.t>=f.T*(/^(DIVE|TWN)/.test(f.k)?1:/^(SRV|OVH)/.test(f.k)?.72:f.ds?.8:.6))z.fol=null;else{const u=f.t/f.T;let p=1-Math.pow(1-u,1+(f3ex(f.ds||f.k)-1)*(f.w||1));if(f.off)p+=f.off*Math.exp(-f.t/.042);z.p=p;return{k:hit?A.k:f.k,p:p,act:1,cz:f.cz,lat:f.lat,st:f.st,fol:1,ds:f.ds}}}
+  if(z.fol){const f=z.fol;f.t+=f.go?dt:0;f.go=1;if(A.tb&&f.t>.34&&f3eta(a,near)<.8&&f3eta(a,near)>.05||A.k==='SRV'&&A.p<0&&f.t>.3||f.t>=f.T*(/^(DIVE|TWN)/.test(f.k)?1:/^(SRV|OVH)/.test(f.k)?.72:f.ds?.36:.6))z.fol=null;else{const u=f.t/f.T;let p=1-Math.pow(1-u,1+(f3ex(f.ds||f.k)-1)*(f.w||1));if(f.off)p+=f.off*Math.exp(-f.t/.042);z.p=p;return{k:hit?A.k:f.k,p:p,act:1,cz:f.cz,lat:f.lat,st:f.st,fol:1,ds:f.ds}}}
   if(A.k==='SRV'){if(toss<0){z.p=-2;return A}const e=TC-toss;z.p=f3tab(F3S,Math.max(.004,e*1.05/TC+.007));return Object.assign(A,{p:Math.max(z.p,-1.999),act:1})}
   if(near&&!hit&&state==='rally'&&z.p>-.3&&z.p<=0&&(!A.tb||f3eta(a,near)<-.03)&&a.lk3&&/^DIVE/.test(a.lk3.ev||'')){const k=a.lk3.ev;a.lk3.ev=null;z.fol={t:0,k:k,T:f3fd(k),off:z.p,st:a.style};z.p=0;return{k:k,p:0,act:1,fol:1,st:a.style}}   // full stretch and still past him: he lands all the same
   if(A.tb){const em=ds&&z.miss?f3ball(a,near).td:f3eta(a,near),eg=z.e==null?em:z.e-dt;z.e=z.e==null||em>1.5||Math.abs(em-eg)>.14?em:eg+(em-eg)*(1-Math.exp(-dt*(em<.12?45:11)));{const v=near?f3guess(A.k):26,w=v?f3tmp(A.k,v,!near):.92;z.tp=z.tp==null||z.e>.6?(near?.92:w):z.tp+(w-z.tp)*(1-Math.exp(-dt/.045))}let p=f3tab(f3wh(A.k)?F3W:F3T,(z.e+(near?-.001:.009))*z.tp);if(near){const w=!(me.pend||me.want===ball.n||(drag&&drag.swing&&drag.tm!=null));if(w){const h=p>-1.08?-1.08+.2*(1-Math.exp(-(p+1.08)/.2)):p;z.lg=h-p;z.rl=null;p=h}else{if(!z.rl&&(z.lg||0)<-.03&&z.p<-.3&&z.p>-1.4)z.rl={p:z.p,e:Math.max(z.e,.045),k:clamp(6*(z.tp||1)*Math.max(z.e,.045)/-z.p,1.3,2)};if(z.rl){const u=clamp((z.e-.011)/(z.rl.e-.011),0,1);p=Math.max(z.p,z.rl.p*(1-Math.pow(1-u,z.rl.k)));if(z.rl.e>.045&&z.e<=0)p=Math.max(p,0)}else{z.lg=(z.lg||0)*Math.exp(-dt/.034);p+=z.lg}}}z.p=p;return Object.assign(A,{p:p,act:p>-1.35,ds:ds})}
@@ -3017,6 +3022,7 @@ function f3draw(a,near,force){
     const L1=[-.3,.36,1.12+.42*u],R1=[.34,.16,1.16+.08*u],D1=[.35,.35,.87],L2=[-.62,.12,1.72+.05*Math.sin(t*5)],R2=[.6,.12,1.7],D2=[.45,-.1,.89];for(let i=0;i<3;i++){q.L[i]+=(L1[i]-q.L[i])*B;q.R[i]+=(R1[i]-q.R[i])*B;q.D[i]+=(D1[i]-q.D[i])*B;q.L[i]+=(L2[i]-q.L[i])*Cw;q.R[i]+=(R2[i]-q.R[i])*Cw;q.D[i]+=(D2[i]-q.D[i])*Cw}
     q.cr+=B*(.2-.12*u);q.ln+=B*(.18-.1*u);q.tw+=B*.55*(near?1:-1)-Cw*.5+Cw*.35*Math.sin((t-2.4)*2.2)}
   if(p>-1.9){const w=clamp(p+1.9,0,1);q.tw*=1+jt[0]*.07*w;q.R[2]+=jt[1]*.05*w*Math.abs(clamp(p,-1,1));q.ln+=jt[2]*.025*w}   // no two swings are quite the same
+  if(p>.4&&/^(FH|BH)/.test(vk)){const k=f3ease(clamp((p-.4)/.4,0,1));q.D=nrm(q.D);if(q.D[1]<-.1)q.D[1]+=(-.1-q.D[1])*k;if(q.D[2]<.55)q.D[2]+=(.55-q.D[2])*k}
   if(st==='mid'&&(A.k==='FH'||A.k==='BH'))q.R[2]+=.16*clamp(-p,0,1)*clamp(p+2,0,1);
   if(!force&&!A.fol&&!(A.ds&&a.f3p.miss)&&p>-.95&&p<=0&&RLY()&&!/SRV|OVH|PUMP|SLUMP|ROAR/.test(A.k)){const B=f3ball(a,near);if(B.t<.8){A.cz=B.z;const g=Math.abs(B.x-a.x);if(g<1.7)A.lat=g}}
   let wC=0,tgB=null;if(A.cz&&p>-1.3&&p<1&&A.k!=='SRV'&&(A.k!=='OVH'||st==='smash')){
@@ -3031,7 +3037,7 @@ function f3draw(a,near,force){
   const sp=(k,v,w)=>{if(force)return v;if(S[k]==null){S[k]=v;S[k+'_']=0;return v}if(dt<=0)return S[k];const u=S[k+'_']||0;const x=S[k]-v,e=Math.exp(-w*dt),c=(u+w*x)*dt;S[k+'_']=(u-w*c)*e;return S[k]=v+(x+c)*e};
   const ap=(k,v,r)=>S[k]=force?v:(S[k]||0)+(v-(S[k]||0))*(1-Math.exp(-r*dt));
   if(!force){q=f3blend(S,q,vk+(p<=-1.95?'i':''),p,dt);a.pp={R:q.R}}
-  const vxs=clamp(a.vx||0,-9.5,9.5)+(force?0:a.shV||0),run=force?0:Math.hypot(vxs,a.vy||0),vr=vxs*fx,vf=(a.vy||0)*fwd,mov=S.mv=force?false:run>(S.mv?.55:1.15),dvk=/^DIVE/.test(vk),dv=ap('dv',dvk?1:0,14),sl=!force&&!dvk&&a.slide>0?Math.min(1,a.slide/.3)*(1-.6*clamp((p-.25)/.45,0,1)*(A.fol?1:0)):0,ts=gms/1000;
+  const vxs=clamp(a.vx||0,-9.5,9.5)+(force?0:a.shV||0),run=force?0:Math.hypot(vxs,a.vy||0),vr=vxs*fx,vf=(a.vy||0)*fwd,mov=S.mv=force?false:run>(S.mv?.55:1.15),dvk=/^DIVE/.test(vk),dv=ap('dv',dvk?1:0,14),sl=!force&&!dvk&&a.slide>0?Math.min(1,a.slide/.3)*(1-clamp((p-.3)/.5,0,1)*(A.fol?1:0)):0,ts=gms/1000;
   let ACx=0,ACy=0,brk=0,psh=0;if(!force){if(dt>0){const px=S.pvx==null?vxs:S.pvx,py=S.pvy==null?(a.vy||0):S.pvy;S.rax=clamp((vxs-px)/dt,-16,16);S.ray=clamp(((a.vy||0)-py)/dt,-16,16);S.pvx=vxs;S.pvy=a.vy||0}
     ACx=ap('acx',S.rax||0,10)*fx;ACy=ap('acy',S.ray||0,10)*fwd;const al=run>.3?(ACx*vr+ACy*vf)/run:Math.hypot(ACx,ACy);brk=clamp(-al/13,0,1);psh=clamp(al/16,0,1)}
   // clay: the planted foot skids as he brakes, and throws dust; hard: the shoe squeaks
